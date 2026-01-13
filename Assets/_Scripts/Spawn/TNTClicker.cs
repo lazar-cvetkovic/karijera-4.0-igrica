@@ -16,18 +16,41 @@ public sealed class TNTClicker : MonoBehaviour
 
     private void Update()
     {
-        if (!Input.GetMouseButtonDown(0))
+        bool isLeftMouseClicked = Input.GetMouseButtonDown(0);
+        if (isLeftMouseClicked)
         {
-            return;
+            ExplodeTheBlockThatHasBeenHit();
         }
+    }
 
+    private void ExplodeTheBlockThatHasBeenHit()
+    {
         Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
 
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, _blockLayer))
         {
-            if (hit.collider.TryGetComponent<Block>(out Block block))
+            if (hit.collider.TryGetComponent(out Block block))
             {
-                block.Explode(_explosionRadius, _maxDestroyedBlocks);
+                ExplodeBlocksInSphere(block);
+            }
+        }
+    }
+
+    private void ExplodeBlocksInSphere(Block block)
+    {
+        ExplodeNeighbourBlocks(block);
+        block.Explode();
+    }
+
+    private void ExplodeNeighbourBlocks(Block block)
+    {
+        Collider[] hits = Physics.OverlapSphere(block.transform.position, _explosionRadius);
+
+        for (int i = 0; i < hits.Length; i++)
+        {
+            if (hits[i].TryGetComponent(out Block neighbourBlock))
+            {
+                neighbourBlock.Explode();
             }
         }
     }

@@ -4,7 +4,9 @@ using UnityEngine;
 public class BlockSpawner : MonoBehaviour
 {
     [Header("Objects")]
-    [SerializeField] private GameObject _blockPrefab;
+    [SerializeField] private StoneBlock _stoneBlock;
+    [SerializeField] private DiamondBlock _diamondBlock;
+
     [SerializeField] private Transform _parentTransform;
 
     [Header("Distance")]
@@ -26,9 +28,24 @@ public class BlockSpawner : MonoBehaviour
             {
                 for (int z = 0; z < _zDistance; z++)
                 {
-                    Instantiate(_blockPrefab, new Vector3(i, j, z) * _blockWidth, Quaternion.identity, _parentTransform);
+                    SpawnRandomBlock(i, j, z);
                 }
             }
+        }
+    }
+
+    private void SpawnRandomBlock(int i, int j, int z)
+    {
+        var pos = new Vector3(i, j, z) * _blockWidth;
+        bool shouldSpawnDiamond = UnityEngine.Random.value < 0.1f;
+
+        if (shouldSpawnDiamond)
+        {
+            Instantiate(_diamondBlock, pos, Quaternion.identity, _parentTransform);
+        }
+        else
+        {
+            Instantiate(_stoneBlock, pos, Quaternion.identity, _parentTransform);
         }
     }
 }
