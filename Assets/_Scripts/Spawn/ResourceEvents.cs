@@ -2,10 +2,10 @@ using System;
 
 public class ResourceEvents
 {
-    public static event Action<int> DiamondsChanged;
+    public static event Action<ResourcesData> ResourcesChanged;
 
-    public static void RaiseDiamondsChanged(int diamonds)
+    public static void RaiseResourcesChanged(ResourcesData resources)
     {
-        DiamondsChanged?.Invoke(diamonds);
+        ResourcesChanged?.Invoke(resources);
     }
 }

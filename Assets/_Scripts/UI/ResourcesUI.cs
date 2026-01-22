@@ -3,20 +3,30 @@ using UnityEngine;
 
 public class ResourcesUI : MonoBehaviour
 {
-    [SerializeField] TMP_Text _diamondText;
+    [SerializeField] ResourceElementUI _diamondResource;
+    [SerializeField] ResourceElementUI _amethystsResource;
+    [SerializeField] ResourceElementUI _emeraldsResource;
+    [SerializeField] ResourceElementUI _goldResource;
+    [SerializeField] ResourceElementUI _rubiesResource;
+    [SerializeField] ResourceElementUI _silverResource;
 
     private void OnEnable()
     {
-        ResourceEvents.DiamondsChanged += SetResourcesText;
+        ResourceEvents.ResourcesChanged += SetResourcesText;
     }
 
     private void OnDisable()
     {
-        ResourceEvents.DiamondsChanged -= SetResourcesText;
+        ResourceEvents.ResourcesChanged -= SetResourcesText;
     }
 
-    private void SetResourcesText(int diamonds)
+    private void SetResourcesText(ResourcesData resources)
     {
-        _diamondText.text = diamonds.ToString();
+        _diamondResource.SetResourceAmount(resources.Diamonds);
+        _amethystsResource.SetResourceAmount(resources.Amethyst);
+        _emeraldsResource.SetResourceAmount(resources.Emerald);
+        _goldResource.SetResourceAmount(resources.Gold);
+        _rubiesResource.SetResourceAmount(resources.Ruby);
+        _silverResource.SetResourceAmount(resources.Silver);
     }
 }

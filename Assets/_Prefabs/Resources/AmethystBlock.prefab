@@ -67,10 +67,10 @@ PrefabInstance:
     - target: {fileID: -7511558181221131132, guid: 4c8a0329d1714234a8791426fea0fdab, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 1aa22e272bb69d745bf6bfcbd95fbbca, type: 2}
+      objectReference: {fileID: 2100000, guid: 4d170803bbd50b045b4affe3a4302d9a, type: 2}
     - target: {fileID: 919132149155446097, guid: 4c8a0329d1714234a8791426fea0fdab, type: 3}
       propertyPath: m_Name
-      value: DiamondBlock
+      value: AmethystBlock
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 4c8a0329d1714234a8791426fea0fdab, type: 3}
       propertyPath: m_Layer
@@ -85,7 +85,7 @@ PrefabInstance:
       addedObject: {fileID: 8479848432103375410}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 4c8a0329d1714234a8791426fea0fdab, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 8175950123034675147}
+      addedObject: {fileID: -7687380265862043084}
   m_SourcePrefab: {fileID: 100100000, guid: 4c8a0329d1714234a8791426fea0fdab, type: 3}
 --- !u!1 &250210087666736211 stripped
 GameObject:
@@ -113,7 +113,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 0.5, z: 1}
   m_Center: {x: 0, y: 0.25, z: 0}
---- !u!114 &8175950123034675147
+--- !u!114 &-7687380265862043084
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -122,6 +122,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 250210087666736211}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9aaea4b736b07924db9b9e559301ba88, type: 3}
+  m_Script: {fileID: 11500000, guid: c81e1e50771047a49809549a8351dd73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  _spawnProbability: 0.08

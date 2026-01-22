@@ -1,19 +1,21 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
-public class BlockSpawner : MonoBehaviour
+public sealed class BlockSpawner : MonoBehaviour
 {
-    [Header("Objects")]
-    [SerializeField] private StoneBlock _stoneBlock;
-    [SerializeField] private DiamondBlock _diamondBlock;
+    [Header("Blocks")]
+    [SerializeField] private Block _fallbackBlock;
+    [SerializeField] private List<Block> _blocks = new List<Block>();
 
+    [Header("Parent")]
     [SerializeField] private Transform _parentTransform;
 
-    [Header("Distance")]
+    [Header("Grid")]
     [SerializeField] private int _xDistance = 10;
     [SerializeField] private int _yDistance = 10;
     [SerializeField] private int _zDistance = 10;
-    [SerializeField] float _blockWidth = 1;
+    [SerializeField] private float _blockWidth = 1f;
 
     private void Start()
     {
@@ -26,26 +28,43 @@ public class BlockSpawner : MonoBehaviour
         {
             for (int j = 0; j < _yDistance; j++)
             {
-                for (int z = 0; z < _zDistance; z++)
+                for (int k = 0; k < _zDistance; k++)
                 {
-                    SpawnRandomBlock(i, j, z);
+                    SpawnRandomBlock(i, j, k);
                 }
             }
         }
     }
 
-    private void SpawnRandomBlock(int i, int j, int z)
+    private void SpawnRandomBlock(int i, int j, int k)
     {
-        var pos = new Vector3(i, j, z) * _blockWidth;
-        bool shouldSpawnDiamond = UnityEngine.Random.value < 0.1f;
+        Vector3 pos = new Vector3(i, j, k) * _blockWidth;
+        Block prefab = GetRandomBlock();
 
-        if (shouldSpawnDiamond)
+        Instantiate(prefab, pos, Quaternion.identity, _parentTransform);
+    }
+
+    private Block GetRandomBlock()
+    {
+        float currentBlockProbability = UnityEngine.Random.value;
+        float cumulative = 0f;
+
+        for (int i = 0; i < _blocks.Count; i++)
         {
-            Instantiate(_diamondBlock, pos, Quaternion.identity, _parentTransform);
+            Block block = _blocks[i];
+            if (block == null)
+            {
+                continue;
+            }
+
+            cumulative += Mathf.Clamp01(block.SpawnProbability);
+
+            if (currentBlockProbability < cumulative)
+            {
+                return block;
+            }
         }
-        else
-        {
-            Instantiate(_stoneBlock, pos, Quaternion.identity, _parentTransform);
-        }
+
+        return _fallbackBlock;
     }
 }
