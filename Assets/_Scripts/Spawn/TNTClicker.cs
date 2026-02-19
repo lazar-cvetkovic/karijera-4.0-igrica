@@ -1,11 +1,15 @@
-
 using UnityEngine;
 
 public sealed class TNTClicker : MonoBehaviour
 {
     [SerializeField] private float _explosionRadius = 2.5f;
-    [SerializeField] private int _maxDestroyedBlocks = 12;
     [SerializeField] private LayerMask _blockLayer;
+    [SerializeField] private TNTRocket _rocketPrefab;
+
+    [Header("Rocket Spawn")]
+    [SerializeField] private float _spawnDistanceBehindCamera = 3f;
+    [SerializeField] private float _randomXRange = 1.5f;
+    [SerializeField] private float _randomYRange = 1.0f;
 
     private Camera _camera;
 
@@ -16,42 +20,51 @@ public sealed class TNTClicker : MonoBehaviour
 
     private void Update()
     {
-        bool isLeftMouseClicked = Input.GetMouseButtonDown(0);
-        if (isLeftMouseClicked)
+        if (Input.GetMouseButtonDown(0))
         {
-            ExplodeTheBlockThatHasBeenHit();
+            TryShootRocket();
         }
     }
 
-    private void ExplodeTheBlockThatHasBeenHit()
+    private void TryShootRocket()
     {
         Ray ray = _camera.ScreenPointToRay(Input.mousePosition);
 
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, _blockLayer))
         {
-            if (hit.collider.TryGetComponent(out Block block))
-            {
-                ExplodeBlocksInSphere(block);
-            }
+            Vector3 spawnPosition = GetRandomSpawnPositionBehindCamera();
+            TNTRocket rocket = Instantiate(_rocketPrefab, spawnPosition, Quaternion.identity);
+            rocket.Initialize(hit.point, _explosionRadius, _blockLayer);
         }
     }
 
-    private void ExplodeBlocksInSphere(Block block)
+    private Vector3 GetRandomSpawnPositionBehindCamera()
     {
-        ExplodeNeighbourBlocks(block);
-        block.Explode();
+        Vector3 basePosition = _camera.transform.position 
+                               - _camera.transform.forward * _spawnDistanceBehindCamera;
+
+        float randomX = Random.Range(-_randomXRange, _randomXRange);
+        float randomY = Random.Range(-_randomYRange, _randomYRange);
+
+        basePosition += _camera.transform.right * randomX;
+        basePosition += _camera.transform.up * randomY;
+
+        return basePosition;
     }
 
-    private void ExplodeNeighbourBlocks(Block block)
+    public static void ExplodeBlocks(Vector3 position, float radius, LayerMask blockLayer)
     {
-        Collider[] hits = Physics.OverlapSphere(block.transform.position, _explosionRadius);
+        Collider[] hits = Physics.OverlapSphere(position, radius, blockLayer);
 
         for (int i = 0; i < hits.Length; i++)
         {
-            if (hits[i].TryGetComponent(out Block neighbourBlock))
+            if (hits[i].TryGetComponent(out Block block))
             {
-                neighbourBlock.Explode();
+                block.Explode();
             }
         }
+
+        CameraController.Instance.ShakeCamera();
+        PostProcessingController.Instance.PlayExplosionEffect();
     }
 }

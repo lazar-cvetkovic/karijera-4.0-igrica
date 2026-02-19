@@ -50,7 +50,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbeae6dbaebe13649b693201794f8c69, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _resourceAmount: {fileID: 670004336370730155}
+  _resourceAmount: {fileID: 3594911872663997114}
 --- !u!1 &7931633848782047699
 GameObject:
   m_ObjectHideFlags: 0
@@ -137,6 +137,7 @@ GameObject:
   - component: {fileID: 4535728627769648905}
   - component: {fileID: 1359620927389206425}
   - component: {fileID: 670004336370730155}
+  - component: {fileID: 3594911872663997114}
   m_Layer: 5
   m_Name: ResourceCount
   m_TagString: Untagged
@@ -262,3 +263,24 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &3594911872663997114
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8311042708792463322}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b9a54e4bd47e4788a337406b9566e81c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _increaseColor: {r: 0, g: 1, b: 0, a: 1}
+  _decreaseColor: {r: 1, g: 0, b: 0, a: 1}
+  _valueTweenDuration: 0.5
+  _colorFlashDuration: 0.2
+  _punchScaleIntensity: 0.2
+  _punchVibrato: 10
+  _punchElasticity: 1
+  _prefix: 
+  _sufix: 
