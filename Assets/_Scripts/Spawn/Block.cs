@@ -28,7 +28,7 @@ public abstract class Block : MonoBehaviour
 
         if (ResourceType != ResourceType.None)
         {
-            CurrencyFlyAnimation.Instance?.Play(ResourceType, hitPosition);
+            CurrencyFlyAnimation.Instance?.Play(ResourceType, transform.position);
         }
 
         GiveResource();
