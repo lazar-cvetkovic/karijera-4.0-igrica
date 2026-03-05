@@ -1,10 +1,13 @@
+using System;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public sealed class TNTClicker : MonoBehaviour
 {
     [SerializeField] private float _explosionRadius = 2.5f;
     [SerializeField] private LayerMask _blockLayer;
     [SerializeField] private TNTRocket _rocketPrefab;
+    [SerializeField] private int _rocketPoolSize = 16;
 
     [Header("Rocket Spawn")]
     [SerializeField] private float _spawnDistanceBehindCamera = 3f;
@@ -16,6 +19,11 @@ public sealed class TNTClicker : MonoBehaviour
     private void Awake()
     {
         _camera = Camera.main;
+    }
+
+    private void Start()
+    {
+        GameObjectPool.Instance.Prewarm(_rocketPrefab.gameObject, Mathf.Max(1, _rocketPoolSize));
     }
 
     private void Update()
@@ -33,8 +41,11 @@ public sealed class TNTClicker : MonoBehaviour
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, _blockLayer))
         {
             Vector3 spawnPosition = GetRandomSpawnPositionBehindCamera();
-            TNTRocket rocket = Instantiate(_rocketPrefab, spawnPosition, Quaternion.identity);
-            rocket.Initialize(hit.point, _explosionRadius, _blockLayer);
+            TNTRocket rocket = GameObjectPool.Instance.Get(_rocketPrefab, spawnPosition, Quaternion.identity);
+            if (rocket != null)
+            {
+                rocket.Initialize(hit.point, _explosionRadius, _blockLayer);
+            }
         }
     }
 
@@ -54,13 +65,18 @@ public sealed class TNTClicker : MonoBehaviour
 
     public static void ExplodeBlocks(Vector3 position, float radius, LayerMask blockLayer)
     {
+        ExplodeBlocks(position, radius, blockLayer, position);
+    }
+
+    public static void ExplodeBlocks(Vector3 position, float radius, LayerMask blockLayer, Vector3 animationStartPosition)
+    {
         Collider[] hits = Physics.OverlapSphere(position, radius, blockLayer);
 
         for (int i = 0; i < hits.Length; i++)
         {
             if (hits[i].TryGetComponent(out Block block))
             {
-                block.Explode();
+                block.Explode(animationStartPosition, radius);
             }
         }
 

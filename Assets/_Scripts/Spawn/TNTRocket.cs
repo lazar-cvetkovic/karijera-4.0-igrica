@@ -8,12 +8,14 @@ public sealed class TNTRocket : MonoBehaviour
     
     [SerializeField] private float _flightDuration = 0.6f;
     [SerializeField] private float _curveHeight = 2f;
+    [SerializeField] private float _maxLifetime = 5f;
     
     private Vector3 _startPoint;
     private Vector3 _targetPoint;
     private Vector3 _controlPoint;
 
     private float _time;
+    private float _lifeTime;
     private float _explosionRadius;
     private LayerMask _blockLayer;
     
@@ -22,6 +24,18 @@ public sealed class TNTRocket : MonoBehaviour
 
     public void Initialize(Vector3 targetPoint, float explosionRadius, LayerMask blockLayer)
     {
+        StopAllCoroutines();
+
+        _meshRenderer.enabled = true;
+        if (_explosion.isPlaying)
+        {
+            _explosion.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        _time = 0f;
+        _lifeTime = 0f;
+        _isExploding = false;
+
         _startPoint = transform.position;
         _targetPoint = targetPoint;
         _explosionRadius = explosionRadius;
@@ -34,8 +48,6 @@ public sealed class TNTRocket : MonoBehaviour
         _controlPoint = midPoint + Vector3.up * randomHeight + transform.right * randomOffset;
 
         _initialized = true;
-
-        Destroy(gameObject, 5f);
     }
 
     private void Update()
@@ -44,6 +56,14 @@ public sealed class TNTRocket : MonoBehaviour
             return;
 
         _time += Time.deltaTime;
+        _lifeTime += Time.deltaTime;
+
+        if (_lifeTime >= _maxLifetime)
+        {
+            ReleaseToPool();
+            return;
+        }
+
         float t = _time / _flightDuration;
 
         if (t >= 1f)
@@ -71,7 +91,7 @@ public sealed class TNTRocket : MonoBehaviour
 
         if (hits.Length > 0)
         {
-            TNTClicker.ExplodeBlocks(transform.position, _explosionRadius, _blockLayer);
+            TNTClicker.ExplodeBlocks(transform.position, _explosionRadius, _blockLayer, _targetPoint);
         }
 
         StartCoroutine(ExplosionRoutine());
@@ -85,7 +105,7 @@ public sealed class TNTRocket : MonoBehaviour
 
         yield return new WaitForSeconds(1.75f);
 
-        Destroy(gameObject);
+        ReleaseToPool();
     }
 
     private Vector3 CalculateBezierPoint(float t, Vector3 a, Vector3 b, Vector3 c)
@@ -98,8 +118,13 @@ public sealed class TNTRocket : MonoBehaviour
     {
         if (((1 << other.gameObject.layer) & _blockLayer) != 0)
         {
-            TNTClicker.ExplodeBlocks(transform.position, _explosionRadius, _blockLayer);
-            Destroy(gameObject);
+            TryExplode();
         }
+    }
+
+    private void ReleaseToPool()
+    {
+        _initialized = false;
+        GameObjectPool.Instance.Release(gameObject);
     }
 }
