@@ -61,9 +61,7 @@ public sealed class BlockSpawner : MonoBehaviour
     [SerializeField, Range(0, 30)] private int _decorativeRockCount = 12;
     [SerializeField, Range(0, 20)] private int _propCount = 6;
     [SerializeField, Range(0, 4)] private int _dockCount = 1;
-    [SerializeField, Range(0.05f, 2f)] private float _decorGlobalScale = 0.4f;
     [SerializeField, Range(0f, 0.4f)] private float _decorScaleVariation = 0.2f;
-    [SerializeField] private float _decorMinSpacing = 1.5f;
     [SerializeField] private float _decorSurfaceY = 0f;
 
     private readonly List<Block> _allCandidates = new List<Block>();
@@ -83,7 +81,6 @@ public sealed class BlockSpawner : MonoBehaviour
     private float _ridgeFrequency;
 
     private System.Random _decorRng;
-    private readonly List<Vector2> _decorPositions = new List<Vector2>();
 
     private void Start()
     {
@@ -179,7 +176,6 @@ public sealed class BlockSpawner : MonoBehaviour
     private void SpawnDecorations()
     {
         _decorRng = new System.Random(_useRandomSeed ? Random.Range(0, int.MaxValue) : _seed + 9999);
-        _decorPositions.Clear();
 
         Transform centerTransform = _parentTransform != null ? _parentTransform : transform;
         Transform decorRoot = new GameObject("== ISLAND DECORATIONS ==").transform;
@@ -187,41 +183,28 @@ public sealed class BlockSpawner : MonoBehaviour
         decorRoot.position = Vector3.zero;
 
         float mountainBase = SampleMountainRadius(0f, 0f, 0f);
-        float ringWidth = _runtimeIslandRadius - mountainBase;
+        float innerRadius = mountainBase + 1f;
+        float outerRadius = _runtimeIslandRadius - 1f;
 
-        Debug.Log($"[BlockSpawner] Decoration ring: mountainBase={mountainBase:F1}, islandRadius={_runtimeIslandRadius:F1}, ringWidth={ringWidth:F1}");
-
-        if (ringWidth < 2f)
-        {
-            Debug.LogWarning("[BlockSpawner] Island ring too narrow for decorations. Increase Island Overhang Multiplier or Island Radius.");
-            return;
-        }
-
-        // Use proportional margins based on ring width
-        float innerMargin = Mathf.Min(0.5f, ringWidth * 0.1f);
-        float outerMargin = Mathf.Min(0.5f, ringWidth * 0.1f);
-        float inner = mountainBase + innerMargin;
-        float outer = _runtimeIslandRadius - outerMargin;
-
-        // Palms — across the sand ring
+        // Palms — tall, across the sand ring
         SpawnDecorCategory(_palms, _palmCount, decorRoot, centerTransform,
-            inner, outer,
-            minScale: 0.8f, maxScale: 1.3f, clusterSize: 2, clusterSpread: Mathf.Min(3f, ringWidth * 0.4f));
+            innerRadius, outerRadius,
+            minScale: 1.0f, maxScale: 1.6f, clusterSize: 2, clusterSpread: 3f);
 
         // Ground vegetation — dense coverage
         SpawnDecorCategory(_groundVegetation, _groundVegetationCount, decorRoot, centerTransform,
-            inner, outer,
-            minScale: 0.5f, maxScale: 1.0f, clusterSize: 3, clusterSpread: Mathf.Min(2f, ringWidth * 0.3f));
+            innerRadius, outerRadius,
+            minScale: 0.8f, maxScale: 1.4f, clusterSize: 3, clusterSpread: 2f);
 
         // Decorative rocks
         SpawnDecorCategory(_decorativeRocks, _decorativeRockCount, decorRoot, centerTransform,
-            inner, outer,
-            minScale: 0.4f, maxScale: 0.9f, clusterSize: 2, clusterSpread: Mathf.Min(3f, ringWidth * 0.4f));
+            innerRadius, outerRadius,
+            minScale: 0.5f, maxScale: 1.3f, clusterSize: 2, clusterSpread: 3f);
 
-        // Props (barrels, crates, etc.)
+        // Props (barrels, crates, etc.) — closer to mountain base
         SpawnDecorCategory(_props, _propCount, decorRoot, centerTransform,
-            inner, Mathf.Min(outer, mountainBase + ringWidth * 0.5f),
-            minScale: 0.5f, maxScale: 0.9f, clusterSize: 2, clusterSpread: Mathf.Min(2f, ringWidth * 0.3f));
+            innerRadius, Mathf.Lerp(innerRadius, outerRadius, 0.5f),
+            minScale: 0.9f, maxScale: 1.2f, clusterSize: 2, clusterSpread: 2f);
 
         // Docks
         SpawnDocks(decorRoot, centerTransform);
@@ -249,7 +232,7 @@ public sealed class BlockSpawner : MonoBehaviour
             float mountainR = SampleMountainRadius(clusterX, clusterZ, 0f);
             float radial = Mathf.Sqrt(clusterX * clusterX + clusterZ * clusterZ);
 
-            if (radial > islandR - 0.2f || radial < mountainR + 0.2f)
+            if (radial > islandR - 0.5f || radial < mountainR + 0.3f)
             {
                 attempts++;
                 continue;
@@ -267,21 +250,8 @@ public sealed class BlockSpawner : MonoBehaviour
                 float posIslandR = SampleIslandRadius(localX, localZ);
                 float posMountainR = SampleMountainRadius(localX, localZ, 0f);
 
-                if (posRadial > posIslandR - 0.2f || posRadial < posMountainR + 0.2f)
+                if (posRadial > posIslandR - 0.5f || posRadial < posMountainR + 0.3f)
                     continue;
-
-                // Enforce minimum spacing against all previously placed decorations
-                Vector2 candidate = new Vector2(localX, localZ);
-                bool tooClose = false;
-                for (int p = 0; p < _decorPositions.Count; p++)
-                {
-                    if (Vector2.Distance(candidate, _decorPositions[p]) < _decorMinSpacing)
-                    {
-                        tooClose = true;
-                        break;
-                    }
-                }
-                if (tooClose) continue;
 
                 GameObject prefab = prefabs[NextInt(_decorRng, 0, prefabs.Length)];
                 if (prefab == null) continue;
@@ -290,7 +260,6 @@ public sealed class BlockSpawner : MonoBehaviour
                 Vector3 worldPos = centerTransform.TransformPoint(localPos);
 
                 float scale = Mathf.Lerp(minScale, maxScale, NextFloat(_decorRng));
-                scale *= _decorGlobalScale;
                 scale *= Mathf.Lerp(1f - _decorScaleVariation, 1f + _decorScaleVariation, NextFloat(_decorRng));
 
                 Quaternion rot = Quaternion.Euler(
@@ -307,7 +276,6 @@ public sealed class BlockSpawner : MonoBehaviour
                 for (int ci = 0; ci < cols.Length; ci++)
                     cols[ci].enabled = false;
 
-                _decorPositions.Add(candidate);
                 placed++;
             }
 
@@ -338,7 +306,7 @@ public sealed class BlockSpawner : MonoBehaviour
             // Face outward from center
             Quaternion rot = Quaternion.Euler(0f, angle * Mathf.Rad2Deg + 90f, 0f);
 
-            float scale = Mathf.Lerp(0.8f, 1.2f, NextFloat(_decorRng)) * _decorGlobalScale;
+            float scale = Mathf.Lerp(0.8f, 1.2f, NextFloat(_decorRng));
 
             GameObject instance = Instantiate(prefab, worldPos, rot, decorRoot);
             instance.transform.localScale = Vector3.one * scale;
