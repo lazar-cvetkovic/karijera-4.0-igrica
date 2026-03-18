@@ -28,6 +28,7 @@ public sealed class CurrencyFlyAnimation : Singleton<CurrencyFlyAnimation>
 
     [Header("Animation")]
     [SerializeField] private int _iconCount = 5;
+    [SerializeField] private float _startingScale = 0.6f;
     [SerializeField] private float _spawnStagger = 0.04f;
     [SerializeField] private float _scatterRadius = 80f;
     [SerializeField] private float _popDuration = 0.25f;
@@ -118,7 +119,7 @@ public sealed class CurrencyFlyAnimation : Singleton<CurrencyFlyAnimation>
         sequence.AppendInterval(delay);
 
         // Pop out: scale up and scatter
-        sequence.Append(icon.DOScale(1f, _popDuration).SetEase(Ease.OutBack));
+        sequence.Append(icon.DOScale( _startingScale, _popDuration).SetEase(Ease.OutBack));
         sequence.Join(icon.DOAnchorPos(scatterPos, _popDuration).SetEase(Ease.OutCubic));
 
         // Brief hold
