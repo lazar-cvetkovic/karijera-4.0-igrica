@@ -9,47 +9,48 @@ public class ResourceManager : SingletonPersistent<ResourceManager>
     private int _rubies = 0;
     private int _silver = 0;
 
-    public void AddDiamonds(int amount)
+    public void AddResource(ResourceType resourceType, int amount)
     {
-        _diamonds += amount;
-        CallResourcesChangedEvent();
+        switch (resourceType)
+        {
+            case ResourceType.Diamond: _diamonds += amount; break;
+            case ResourceType.Amethyst: _amethysts += amount; break;
+            case ResourceType.Emerald: _emeralds += amount; break;
+            case ResourceType.Gold: _gold += amount; break;
+            case ResourceType.Ruby: _rubies += amount; break;
+            case ResourceType.Silver: _silver += amount; break;
+        }
 
-        Debug.Log($"Total Diamonds: {_diamonds}");
+        CallResourcesChangedEvent();
     }
 
-    public void AddAmethysts(int amount)
+    public int GetBalance(ResourceType resourceType)
     {
-        _amethysts += amount;
-        CallResourcesChangedEvent();
-        Debug.Log($"Total Amethysts: {_amethysts}");
+        return resourceType switch
+        {
+            ResourceType.Diamond => _diamonds,
+            ResourceType.Amethyst => _amethysts,
+            ResourceType.Emerald => _emeralds,
+            ResourceType.Gold => _gold,
+            ResourceType.Ruby => _rubies,
+            ResourceType.Silver => _silver,
+            _ => 0
+        };
     }
 
-    public void AddEmeralds(int amount)
+    public void Spend(ResourceType resourceType, int amount)
     {
-        _emeralds += amount;
-        CallResourcesChangedEvent();
-        Debug.Log($"Total Emeralds: {_emeralds}");
-    }
+        switch (resourceType)
+        {
+            case ResourceType.Diamond: _diamonds -= amount; break;
+            case ResourceType.Amethyst: _amethysts -= amount; break;
+            case ResourceType.Emerald: _emeralds -= amount; break;
+            case ResourceType.Gold: _gold -= amount; break;
+            case ResourceType.Ruby: _rubies -= amount; break;
+            case ResourceType.Silver: _silver -= amount; break;
+        }
 
-    public void AddGold(int amount)
-    {
-        _gold += amount;
         CallResourcesChangedEvent();
-        Debug.Log($"Total Gold: {_gold}");
-    }
-
-    public void AddRubies(int amount)
-    {
-        _rubies += amount;
-        CallResourcesChangedEvent();
-        Debug.Log($"Total Rubies: {_rubies}");
-    }
-
-    public void AddSilver(int amount)
-    {
-        _silver += amount;
-        CallResourcesChangedEvent();
-        Debug.Log($"Total Silver: {_silver}");
     }
 
     private void CallResourcesChangedEvent()

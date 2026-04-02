@@ -1,15 +1,15 @@
-﻿using System.Collections;
+using System.Collections;
 using UnityEngine;
 
 public sealed class TNTRocket : MonoBehaviour
 {
     [SerializeField] private MeshRenderer _meshRenderer;
     [SerializeField] private ParticleSystem _explosion;
-    
+
     [SerializeField] private float _flightDuration = 0.6f;
     [SerializeField] private float _curveHeight = 2f;
     [SerializeField] private float _maxLifetime = 5f;
-    
+
     private Vector3 _startPoint;
     private Vector3 _targetPoint;
     private Vector3 _controlPoint;
@@ -17,12 +17,13 @@ public sealed class TNTRocket : MonoBehaviour
     private float _time;
     private float _lifeTime;
     private float _explosionRadius;
+    private float _damage;
     private LayerMask _blockLayer;
-    
+
     private bool _initialized;
     private bool _isExploding;
 
-    public void Initialize(Vector3 targetPoint, float explosionRadius, LayerMask blockLayer)
+    public void Initialize(Vector3 targetPoint, float explosionRadius, LayerMask blockLayer, float damage)
     {
         StopAllCoroutines();
 
@@ -39,6 +40,7 @@ public sealed class TNTRocket : MonoBehaviour
         _startPoint = transform.position;
         _targetPoint = targetPoint;
         _explosionRadius = explosionRadius;
+        _damage = damage;
         _blockLayer = blockLayer;
 
         float randomOffset = Random.Range(-1.5f, 1.5f);
@@ -91,12 +93,18 @@ public sealed class TNTRocket : MonoBehaviour
 
         if (hits.Length > 0)
         {
-            TNTClicker.ExplodeBlocks(transform.position, _explosionRadius, _blockLayer, _targetPoint);
+            TNTClicker.ExplodeBlocks(transform.position, _explosionRadius, _blockLayer, _damage, _targetPoint);
+        }
+
+        SpecialRocket special = GetComponent<SpecialRocket>();
+        if (special != null)
+        {
+            special.OnImpact(transform.position, _explosionRadius, _blockLayer, _damage);
         }
 
         StartCoroutine(ExplosionRoutine());
     }
-    
+
     private IEnumerator ExplosionRoutine()
     {
         _meshRenderer.enabled = false;

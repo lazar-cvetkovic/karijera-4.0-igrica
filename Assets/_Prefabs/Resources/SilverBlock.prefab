@@ -125,4 +125,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 48a755229c907dd4a88453bc4147e89a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _spawnProbability: 0.2
+  _so: {fileID: 11400000, guid: 95453e8ad5accaf4bb5eb04da0a33def, type: 2}

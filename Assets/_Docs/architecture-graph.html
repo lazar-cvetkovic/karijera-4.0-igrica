@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Architecture Graph</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a2e; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; }
+  canvas { display: block; }
+
+  #toolbar {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 10;
+    background: rgba(30,30,50,0.85); backdrop-filter: blur(12px);
+    padding: 8px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+  }
+  #toolbar button {
+    background: rgba(255,255,255,0.06); color: #ccc; border: 1px solid rgba(255,255,255,0.1);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer; font-size: 13px;
+    transition: all 0.15s;
+  }
+  #toolbar button:hover { background: rgba(255,255,255,0.12); color: #fff; }
+
+  #legend {
+    position: fixed; bottom: 16px; left: 16px; z-index: 10;
+    background: rgba(30,30,50,0.85); backdrop-filter: blur(12px);
+    padding: 14px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08);
+    color: #aaa; font-size: 12px; line-height: 1.8;
+  }
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  #tooltip {
+    position: fixed; display: none; z-index: 20;
+    background: rgba(20,20,40,0.95); backdrop-filter: blur(12px);
+    padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+    color: #ddd; font-size: 12px; max-width: 320px; pointer-events: none;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+  }
+  #tooltip h3 { color: #fff; font-size: 14px; margin-bottom: 6px; }
+  #tooltip .file { color: #7aa2f7; font-size: 11px; margin-bottom: 4px; }
+  #tooltip p { line-height: 1.5; color: #bbb; }
+
+  #help-hint {
+    position: fixed; bottom: 16px; right: 16px; z-index: 10;
+    color: rgba(255,255,255,0.3); font-size: 11px; text-align: right; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <button onclick="zoomTo(1)">Reset Zoom</button>
+  <button onclick="fitAll()">Fit All</button>
+  <button onclick="toggleLabels()">Toggle Labels</button>
+</div>
+
+<div id="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#f7768e"></div> Game Loop</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7aa2f7"></div> Block System</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ff9e64"></div> Rocket System</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#9ece6a"></div> Skill Tree</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#bb9af7"></div> Shared / Data</div>
+  <div style="margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 6px;">
+    <div class="legend-item" style="color:#666">--- dashed = event / indirect</div>
+    <div class="legend-item" style="color:#666">&mdash; solid = direct call / reference</div>
+  </div>
+</div>
+
+<div id="tooltip"><h3 id="tt-title"></h3><div class="file" id="tt-file"></div><p id="tt-desc"></p></div>
+
+<div id="help-hint">
+  Scroll to zoom &middot; Drag canvas to pan<br>Drag nodes to rearrange
+</div>
+
+<canvas id="c"></canvas>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const tooltip = document.getElementById('tooltip');
+let W, H, dpr;
+let showLabels = true;
+
+function resize() {
+  dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', () => { resize(); draw(); });
+resize();
+
+// ── Color palette ──
+const C = {
+  gameLoop:  { bg: '#f7768e', border: '#ff99ab', text: '#fff' },
+  block:     { bg: '#7aa2f7', border: '#a0c0ff', text: '#fff' },
+  rocket:    { bg: '#ff9e64', border: '#ffbb88', text: '#fff' },
+  skillTree: { bg: '#9ece6a', border: '#b8e090', text: '#1a1a2e' },
+  shared:    { bg: '#bb9af7', border: '#d0b8ff', text: '#fff' },
+};
+
+// ── Node definitions ──
+const nodes = [
+  // Game Loop
+  { id: 'GameManager',    label: 'GameManager',       group: 'gameLoop',  x: 600,  y: 120, w: 170, h: 56,
+    file: 'GameLoop/GameManager.cs',
+    desc: 'State machine: Playing -> GameOver -> SkillTree -> Playing. Orchestrates rounds, triggers island regen and skill tree.' },
+  { id: 'GameEvents',     label: 'GameEvents',        group: 'gameLoop',  x: 320,  y: 120, w: 155, h: 56,
+    file: 'GameLoop/GameEvents.cs',
+    desc: 'Static event bus. Fires GameStarted, GameOver, SkillTreeOpened, AmmoChanged. Decouples systems.' },
+  { id: 'PlayerStats',    label: 'PlayerStats',       group: 'gameLoop',  x: 600,  y: 260, w: 170, h: 56,
+    file: 'GameLoop/PlayerStats.cs',
+    desc: 'Persistent singleton. Holds all upgradeable stats: ammo, damage, radius, crit, multi-rocket, double-resource chances, unlocked special rockets.' },
+
+  // Block System
+  { id: 'Block',          label: 'Block',             group: 'block',     x: 80,   y: 400, w: 140, h: 56,
+    file: 'Spawn/Block.cs',
+    desc: 'Base class for all blocks. Now data-driven via BlockSO. Has health, TakeDamage(), Die(), and GiveResource() with double-resource roll.' },
+  { id: 'BlockSO',        label: 'BlockSO',           group: 'block',     x: 80,   y: 530, w: 140, h: 56,
+    file: 'Spawn/BlockSO.cs',
+    desc: 'ScriptableObject defining block properties: ResourceType, MaxHealth, ResourceAmount, SpawnProbability. Replaces per-subclass overrides.' },
+  { id: 'BlockSubclasses',label: 'Block Subclasses',  group: 'block',     x: 80,   y: 280, w: 155, h: 56,
+    file: 'Spawn/*Block.cs',
+    desc: 'AmethystBlock, DiamondBlock, GoldBlock, etc. Now empty shells inheriting from Block. All logic moved to base + BlockSO.' },
+  { id: 'BlockSpawner',   label: 'BlockSpawner',      group: 'block',     x: 310,  y: 400, w: 160, h: 56,
+    file: 'Spawn/BlockSpawner.cs',
+    desc: 'Generates the island. New: RegenerateIsland() and ClearIsland() for round-based teardown/rebuild. Returns pooled objects, destroys decorations.' },
+
+  // Resource / Shared
+  { id: 'ResourceManager',label: 'ResourceManager',   group: 'shared',    x: 310,  y: 530, w: 185, h: 56,
+    file: 'Spawn/ResourceManager.cs',
+    desc: 'Singleton managing all currencies. New generic methods: AddResource(type, amount), GetBalance(type), Spend(type, amount). Fires ResourcesChanged events.' },
+  { id: 'ResourceType',   label: 'ResourceType',      group: 'shared',    x: 140,  y: 660, w: 160, h: 48,
+    file: 'Shared enum',
+    desc: 'Enum: None, Diamond, Amethyst, Emerald, Gold, Ruby, Silver. Used by blocks, resources, skill costs.' },
+
+  // Rocket System
+  { id: 'TNTClicker',     label: 'TNTClicker',        group: 'rocket',    x: 600,  y: 420, w: 155, h: 56,
+    file: 'Spawn/TNTClicker.cs',
+    desc: 'Input handler. Checks game state, consumes ammo, calculates damage/crit/radius from PlayerStats, spawns rockets. Handles multi-rocket and special rocket rolls.' },
+  { id: 'TNTRocket',      label: 'TNTRocket',         group: 'rocket',    x: 810,  y: 420, w: 150, h: 56,
+    file: 'Spawn/TNTRocket.cs',
+    desc: 'Flies along bezier curve to target. On impact: calls ExplodeBlocks with damage, checks for SpecialRocket component for bonus effects.' },
+  { id: 'SpecialRocket',  label: 'SpecialRocket',     group: 'rocket',    x: 1010, y: 420, w: 165, h: 56,
+    file: 'Rockets/SpecialRocket.cs',
+    desc: 'Abstract MonoBehaviour. OnImpact() hook for custom rocket behavior. Attached alongside TNTRocket on special rocket prefabs.' },
+  { id: 'NuclearRocket',  label: 'NuclearRocket',     group: 'rocket',    x: 1010, y: 540, w: 165, h: 56,
+    file: 'Rockets/NuclearRocket.cs',
+    desc: 'Concrete SpecialRocket. OnImpact triggers a second, larger-radius explosion (5f default).' },
+  { id: 'SpecialRocketSO',label: 'SpecialRocketSO',   group: 'rocket',    x: 810,  y: 540, w: 175, h: 56,
+    file: 'Rockets/SpecialRocketSO.cs',
+    desc: 'ScriptableObject: displayName, rocketPrefab, spawnChance, damageMultiplier. Upgradeable at runtime via skill effects.' },
+
+  // Skill Tree
+  { id: 'SkillTreeManager',  label: 'SkillTreeManager',    group: 'skillTree', x: 600,  y: 680, w: 185, h: 56,
+    file: 'SkillTree/Core/SkillTreeManager.cs',
+    desc: 'Singleton entry point. Holds SkillTreeSO and creates SkillTreeService. Exposes TryPurchaseNode(), CanPurchaseNode(), SelectNode().' },
+  { id: 'SkillTreeService',  label: 'SkillTreeService',    group: 'skillTree', x: 830,  y: 680, w: 180, h: 56,
+    file: 'SkillTree/Core/SkillTreeService.cs',
+    desc: 'Core logic: Initialize (reveal root), CanPurchaseNode (check costs), TryPurchaseNode (spend -> apply effects -> reveal children). Stateless operations on runtime state.' },
+  { id: 'SkillTreeSO',       label: 'SkillTreeSO',         group: 'skillTree', x: 600,  y: 800, w: 155, h: 56,
+    file: 'SkillTree/Data/SkillTreeSO.cs',
+    desc: 'ScriptableObject: tree definition with displayName, rootNode, and array of all SkillTreeNodeSO.' },
+  { id: 'SkillTreeNodeSO',   label: 'SkillTreeNodeSO',     group: 'skillTree', x: 810,  y: 800, w: 175, h: 56,
+    file: 'SkillTree/Data/SkillTreeNodeSO.cs',
+    desc: 'ScriptableObject per node: displayName, description, icon, childNodes[], costs[] (ResourceType + amount), effects[] (SkillEffectSO).' },
+  { id: 'SkillEffectSO',     label: 'SkillEffectSO',       group: 'skillTree', x: 1050, y: 800, w: 165, h: 56,
+    file: 'SkillTree/Effects/SkillEffectSO.cs',
+    desc: 'Abstract SO base. Apply() and Revert(). 7 concrete types: IncreaseDamage, IncreaseAmmo, IncreaseHitRadius, IncreaseCritChance, MultiRocket, DoubleResource, UnlockSpecialRocket, UpgradeSpecialRocket.' },
+  { id: 'SkillTreeEvents',   label: 'SkillTreeEvents',     group: 'skillTree', x: 380,  y: 680, w: 175, h: 56,
+    file: 'SkillTree/Core/SkillTreeEvents.cs',
+    desc: 'Static events: NodeRevealed, NodePurchased, StateChanged. Drives UI refresh.' },
+  { id: 'SkillTreeRuntime',  label: 'RuntimeState',        group: 'skillTree', x: 1050, y: 680, w: 165, h: 56,
+    file: 'SkillTree/Runtime/',
+    desc: 'SkillTreeRuntimeState: Dictionary<NodeSO, NodeState>. SkillTreeNodeState: IsRevealed, IsPurchased, IsSelected.' },
+  { id: 'SkillTreeUI',       label: 'Skill Tree UI',       group: 'skillTree', x: 380,  y: 800, w: 160, h: 56,
+    file: 'SkillTree/UI/',
+    desc: 'SkillTreePanel (show/hide, builds connection lines), SkillTreeNodeUI (click-to-buy, color states), SkillTreeConnectionRenderer (rotated line between nodes).' },
+  { id: 'SkillTreeValidator', label: 'Validator',           group: 'skillTree', x: 1050, y: 900, w: 150, h: 48,
+    file: 'SkillTree/Core/SkillTreeValidator.cs',
+    desc: 'Validates tree: checks for nulls, duplicates, missing nodes, and graph cycles via DFS.' },
+];
+
+// ── Connections ──
+const edges = [
+  // Game loop flow
+  { from: 'GameManager',   to: 'GameEvents',       label: 'raises events',    style: 'dashed' },
+  { from: 'GameManager',   to: 'PlayerStats',      label: 'ResetForNewGame',  style: 'solid' },
+  { from: 'GameManager',   to: 'BlockSpawner',     label: 'RegenerateIsland', style: 'solid' },
+
+  // TNTClicker -> game systems
+  { from: 'TNTClicker',    to: 'GameManager',      label: 'checks state',     style: 'solid' },
+  { from: 'TNTClicker',    to: 'PlayerStats',      label: 'reads stats, consumes ammo', style: 'solid' },
+  { from: 'TNTClicker',    to: 'TNTRocket',        label: 'spawns & initializes', style: 'solid' },
+  { from: 'TNTClicker',    to: 'SpecialRocketSO',  label: 'reads unlocked list',  style: 'solid' },
+
+  // Rocket chain
+  { from: 'TNTRocket',     to: 'Block',            label: 'TakeDamage()',     style: 'solid' },
+  { from: 'TNTRocket',     to: 'SpecialRocket',    label: 'OnImpact()',       style: 'solid' },
+  { from: 'NuclearRocket', to: 'SpecialRocket',    label: 'extends',          style: 'solid', color: '#888' },
+  { from: 'SpecialRocketSO', to: 'TNTRocket',      label: 'prefab ref',       style: 'dashed' },
+
+  // Block system
+  { from: 'Block',          to: 'BlockSO',          label: 'reads definition', style: 'solid' },
+  { from: 'Block',          to: 'ResourceManager',  label: 'AddResource()',    style: 'solid' },
+  { from: 'Block',          to: 'PlayerStats',      label: 'double resource chance', style: 'dashed' },
+  { from: 'BlockSubclasses',to: 'Block',            label: 'extends',          style: 'solid', color: '#888' },
+  { from: 'BlockSpawner',  to: 'Block',             label: 'spawns',           style: 'solid' },
+  { from: 'BlockSO',       to: 'ResourceType',      label: 'uses',             style: 'dashed', color: '#888' },
+
+  // Skill tree -> game systems
+  { from: 'SkillTreeManager', to: 'SkillTreeService', label: 'delegates to',  style: 'solid' },
+  { from: 'SkillTreeManager', to: 'SkillTreeSO',      label: 'holds tree def', style: 'solid' },
+  { from: 'SkillTreeService', to: 'SkillTreeRuntime',  label: 'reads/writes state', style: 'solid' },
+  { from: 'SkillTreeService', to: 'ResourceManager',   label: 'GetBalance, Spend', style: 'solid' },
+  { from: 'SkillTreeService', to: 'SkillTreeEvents',   label: 'raises events',     style: 'dashed' },
+  { from: 'SkillTreeSO',     to: 'SkillTreeNodeSO',    label: 'contains nodes',    style: 'solid' },
+  { from: 'SkillTreeNodeSO', to: 'SkillEffectSO',      label: 'has effects[]',     style: 'solid' },
+  { from: 'SkillEffectSO',   to: 'PlayerStats',        label: 'Apply() modifies stats', style: 'solid' },
+  { from: 'SkillEffectSO',   to: 'SpecialRocketSO',    label: 'unlock/upgrade rockets', style: 'dashed' },
+  { from: 'SkillTreeValidator', to: 'SkillTreeSO',     label: 'validates',         style: 'dashed', color: '#888' },
+
+  // UI
+  { from: 'SkillTreeUI',   to: 'SkillTreeManager',   label: 'TryPurchaseNode', style: 'solid' },
+  { from: 'SkillTreeUI',   to: 'SkillTreeEvents',    label: 'listens StateChanged', style: 'dashed' },
+  { from: 'SkillTreeUI',   to: 'GameManager',        label: 'OnSkillTreeClosed', style: 'solid' },
+
+  // Event listeners
+  { from: 'GameEvents',    to: 'SkillTreeUI',        label: 'SkillTreeOpened', style: 'dashed' },
+
+  // ResourceManager shared
+  { from: 'ResourceManager', to: 'ResourceType',     label: 'uses',            style: 'dashed', color: '#888' },
+
+  // Ammo exhausted
+  { from: 'TNTClicker',    to: 'GameManager',        label: 'OnAmmoExhausted', style: 'dashed' },
+];
+
+// ── Group labels (background zones) ──
+const groups = [
+  { id: 'gameLoop',  label: 'GAME LOOP',       color: '#f7768e' },
+  { id: 'block',     label: 'BLOCK SYSTEM',    color: '#7aa2f7' },
+  { id: 'rocket',    label: 'ROCKET SYSTEM',   color: '#ff9e64' },
+  { id: 'skillTree', label: 'SKILL TREE',      color: '#9ece6a' },
+  { id: 'shared',    label: 'SHARED / DATA',   color: '#bb9af7' },
+];
+
+// ── Camera ──
+let cam = { x: 0, y: 0, zoom: 1 };
+let drag = null;       // { type: 'pan'|'node', nodeId?, startX, startY, origX, origY }
+let hovered = null;
+
+function screenToWorld(sx, sy) {
+  return { x: (sx - W/2) / cam.zoom + cam.x, y: (sy - H/2) / cam.zoom + cam.y };
+}
+function worldToScreen(wx, wy) {
+  return { x: (wx - cam.x) * cam.zoom + W/2, y: (wy - cam.y) * cam.zoom + H/2 };
+}
+
+function nodeAt(sx, sy) {
+  const p = screenToWorld(sx, sy);
+  for (let i = nodes.length - 1; i >= 0; i--) {
+    const n = nodes[i];
+    if (p.x >= n.x - n.w/2 && p.x <= n.x + n.w/2 && p.y >= n.y - n.h/2 && p.y <= n.y + n.h/2)
+      return n;
+  }
+  return null;
+}
+
+// ── Group bounding boxes ──
+function getGroupBounds(groupId) {
+  const pad = 40;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of nodes) {
+    if (n.group !== groupId) continue;
+    minX = Math.min(minX, n.x - n.w/2);
+    minY = Math.min(minY, n.y - n.h/2);
+    maxX = Math.max(maxX, n.x + n.w/2);
+    maxY = Math.max(maxY, n.y + n.h/2);
+  }
+  return { x: minX - pad, y: minY - pad, w: maxX - minX + pad*2, h: maxY - minY + pad*2 };
+}
+
+// ── Edge routing (center-to-center clipped to box) ──
+function clipToBox(cx, cy, hw, hh, tx, ty) {
+  const dx = tx - cx, dy = ty - cy;
+  if (dx === 0 && dy === 0) return { x: cx, y: cy };
+  const sx = Math.abs(dx) > 0.001 ? hw / Math.abs(dx) : 1e9;
+  const sy = Math.abs(dy) > 0.001 ? hh / Math.abs(dy) : 1e9;
+  const s = Math.min(sx, sy, 1);
+  return { x: cx + dx * s, y: cy + dy * s };
+}
+
+// ── Drawing ──
+function draw() {
+  ctx.save();
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle grid
+  ctx.save();
+  const gridSize = 40;
+  const gOff = worldToScreen(0, 0);
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth = 1;
+  const sx0 = gOff.x % (gridSize * cam.zoom);
+  const sy0 = gOff.y % (gridSize * cam.zoom);
+  for (let x = sx0; x < W; x += gridSize * cam.zoom) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = sy0; y < H; y += gridSize * cam.zoom) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Group backgrounds
+  for (const g of groups) {
+    const b = getGroupBounds(g.id);
+    const tl = worldToScreen(b.x, b.y);
+    const sw = b.w * cam.zoom, sh = b.h * cam.zoom;
+    ctx.fillStyle = g.color + '08';
+    ctx.strokeStyle = g.color + '25';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, tl.x, tl.y, sw, sh, 16 * cam.zoom);
+    ctx.fill(); ctx.stroke();
+
+    if (showLabels) {
+      ctx.fillStyle = g.color + '55';
+      ctx.font = `bold ${11 * cam.zoom}px 'Segoe UI', system-ui, sans-serif`;
+      ctx.textAlign = 'left';
+      ctx.fillText(g.label, tl.x + 12 * cam.zoom, tl.y + 18 * cam.zoom);
+    }
+  }
+
+  // Edges
+  for (const e of edges) {
+    const from = nodes.find(n => n.id === e.from);
+    const to = nodes.find(n => n.id === e.to);
+    if (!from || !to) continue;
+
+    const p1 = clipToBox(from.x, from.y, from.w/2, from.h/2, to.x, to.y);
+    const p2 = clipToBox(to.x, to.y, to.w/2, to.h/2, from.x, from.y);
+    const s1 = worldToScreen(p1.x, p1.y);
+    const s2 = worldToScreen(p2.x, p2.y);
+
+    const edgeColor = e.color || C[from.group]?.bg || '#666';
+
+    ctx.save();
+    ctx.strokeStyle = edgeColor + '88';
+    ctx.lineWidth = 1.5 * cam.zoom;
+    if (e.style === 'dashed') ctx.setLineDash([6 * cam.zoom, 4 * cam.zoom]);
+
+    ctx.beginPath();
+    ctx.moveTo(s1.x, s1.y);
+    ctx.lineTo(s2.x, s2.y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Arrowhead
+    const angle = Math.atan2(s2.y - s1.y, s2.x - s1.x);
+    const aLen = 8 * cam.zoom;
+    ctx.fillStyle = edgeColor + '88';
+    ctx.beginPath();
+    ctx.moveTo(s2.x, s2.y);
+    ctx.lineTo(s2.x - aLen * Math.cos(angle - 0.35), s2.y - aLen * Math.sin(angle - 0.35));
+    ctx.lineTo(s2.x - aLen * Math.cos(angle + 0.35), s2.y - aLen * Math.sin(angle + 0.35));
+    ctx.closePath();
+    ctx.fill();
+
+    // Edge label
+    if (showLabels && e.label && cam.zoom > 0.55) {
+      const mx = (s1.x + s2.x) / 2, my = (s1.y + s2.y) / 2;
+      ctx.font = `${9.5 * cam.zoom}px 'Segoe UI', system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      const metrics = ctx.measureText(e.label);
+      const pw = metrics.width + 8 * cam.zoom;
+      ctx.fillStyle = 'rgba(26,26,46,0.75)';
+      ctx.fillRect(mx - pw/2, my - 6 * cam.zoom, pw, 13 * cam.zoom);
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.fillText(e.label, mx, my + 3.5 * cam.zoom);
+    }
+  }
+
+  // Nodes
+  for (const n of nodes) {
+    const col = C[n.group];
+    const s = worldToScreen(n.x, n.y);
+    const sw = n.w * cam.zoom, sh = n.h * cam.zoom;
+
+    const isHov = hovered === n;
+
+    // Shadow
+    ctx.shadowColor = col.bg + '40';
+    ctx.shadowBlur = isHov ? 24 : 12;
+    ctx.shadowOffsetY = 4;
+    ctx.fillStyle = isHov ? col.bg + 'dd' : col.bg + 'bb';
+    roundRect(ctx, s.x - sw/2, s.y - sh/2, sw, sh, 10 * cam.zoom);
+    ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+
+    // Border
+    ctx.strokeStyle = isHov ? col.border : col.bg + 'cc';
+    ctx.lineWidth = isHov ? 2.5 * cam.zoom : 1.5 * cam.zoom;
+    roundRect(ctx, s.x - sw/2, s.y - sh/2, sw, sh, 10 * cam.zoom);
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = col.text;
+    ctx.font = `600 ${12.5 * cam.zoom}px 'Segoe UI', system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(n.label, s.x, s.y);
+  }
+
+  ctx.restore();
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
+}
+
+// ── Interaction ──
+canvas.addEventListener('mousedown', e => {
+  const n = nodeAt(e.clientX, e.clientY);
+  if (n) {
+    drag = { type: 'node', node: n, startX: e.clientX, startY: e.clientY, origX: n.x, origY: n.y };
+  } else {
+    drag = { type: 'pan', startX: e.clientX, startY: e.clientY, origX: cam.x, origY: cam.y };
+  }
+});
+
+canvas.addEventListener('mousemove', e => {
+  if (drag) {
+    const dx = (e.clientX - drag.startX) / cam.zoom;
+    const dy = (e.clientY - drag.startY) / cam.zoom;
+    if (drag.type === 'pan') {
+      cam.x = drag.origX - dx;
+      cam.y = drag.origY - dy;
+    } else {
+      drag.node.x = drag.origX + dx;
+      drag.node.y = drag.origY + dy;
+    }
+    draw();
+  }
+
+  const n = nodeAt(e.clientX, e.clientY);
+  if (n !== hovered) {
+    hovered = n;
+    canvas.style.cursor = n ? 'grab' : 'default';
+    if (n) {
+      tooltip.style.display = 'block';
+      document.getElementById('tt-title').textContent = n.label;
+      document.getElementById('tt-file').textContent = n.file;
+      document.getElementById('tt-desc').textContent = n.desc;
+    } else {
+      tooltip.style.display = 'none';
+    }
+    draw();
+  }
+  if (n) {
+    let tx = e.clientX + 16, ty = e.clientY + 16;
+    if (tx + 320 > W) tx = e.clientX - 330;
+    if (ty + 150 > H) ty = e.clientY - 150;
+    tooltip.style.left = tx + 'px';
+    tooltip.style.top = ty + 'px';
+  }
+});
+
+canvas.addEventListener('mouseup', () => { drag = null; });
+canvas.addEventListener('mouseleave', () => {
+  drag = null; hovered = null;
+  tooltip.style.display = 'none';
+  draw();
+});
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const factor = e.deltaY > 0 ? 0.9 : 1.1;
+  const p = screenToWorld(e.clientX, e.clientY);
+  cam.zoom *= factor;
+  cam.zoom = Math.max(0.2, Math.min(3, cam.zoom));
+  cam.x = p.x - (e.clientX - W/2) / cam.zoom;
+  cam.y = p.y - (e.clientY - H/2) / cam.zoom;
+  draw();
+}, { passive: false });
+
+// ── Toolbar actions ──
+function zoomTo(z) {
+  cam.zoom = z;
+  draw();
+}
+
+function fitAll() {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const n of nodes) {
+    minX = Math.min(minX, n.x - n.w/2);
+    minY = Math.min(minY, n.y - n.h/2);
+    maxX = Math.max(maxX, n.x + n.w/2);
+    maxY = Math.max(maxY, n.y + n.h/2);
+  }
+  const pad = 80;
+  cam.x = (minX + maxX) / 2;
+  cam.y = (minY + maxY) / 2;
+  cam.zoom = Math.min(W / (maxX - minX + pad*2), H / (maxY - minY + pad*2));
+  cam.zoom = Math.max(0.2, Math.min(2, cam.zoom));
+  draw();
+}
+
+function toggleLabels() {
+  showLabels = !showLabels;
+  draw();
+}
+
+// ── Init ──
+fitAll();
+draw();
+</script>
+</body>
+</html>

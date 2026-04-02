@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: Increase Damage
+  m_EditorClassIdentifier: 
+  _displayName: Increase Damage
+  _description: Increase Damage from 1 to 3
+  _icon: {fileID: 0}
+  _childNodes: []
+  _costs:
+  - CurrencyType: 4
+    Amount: 1
+  _effects:
+  - {fileID: 11400000, guid: 9e1d98b62f3cb694b88a5bcdc71305bc, type: 2}

@@ -81,10 +81,42 @@ public sealed class BlockSpawner : MonoBehaviour
     private float _ridgeFrequency;
 
     private System.Random _decorRng;
+    private Transform _decorRoot;
 
     private void Start()
     {
         SpawnBlocks();
+    }
+
+    public void RegenerateIsland()
+    {
+        ClearIsland();
+        SpawnBlocks();
+    }
+
+    private void ClearIsland()
+    {
+        if (_parentTransform != null)
+        {
+            for (int i = _parentTransform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = _parentTransform.GetChild(i);
+                if (child.TryGetComponent(out PooledObject _))
+                {
+                    GameObjectPool.Instance.Release(child.gameObject);
+                }
+                else
+                {
+                    Destroy(child.gameObject);
+                }
+            }
+        }
+
+        if (_decorRoot != null)
+        {
+            Destroy(_decorRoot.gameObject);
+            _decorRoot = null;
+        }
     }
 
     private void SpawnBlocks()
@@ -178,7 +210,8 @@ public sealed class BlockSpawner : MonoBehaviour
         _decorRng = new System.Random(_useRandomSeed ? Random.Range(0, int.MaxValue) : _seed + 9999);
 
         Transform centerTransform = _parentTransform != null ? _parentTransform : transform;
-        Transform decorRoot = new GameObject("== ISLAND DECORATIONS ==").transform;
+        _decorRoot = new GameObject("== ISLAND DECORATIONS ==").transform;
+        Transform decorRoot = _decorRoot;
         decorRoot.SetParent(centerTransform.parent);
         decorRoot.position = Vector3.zero;
 

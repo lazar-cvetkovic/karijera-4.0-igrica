@@ -1,31 +1,38 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
-public abstract class Block : MonoBehaviour
+public class Block : MonoBehaviour
 {
-    [Header("Spawning")]
-    [SerializeField, Range(0f, 1f)] float _spawnProbability = 0.1f;
+    [Header("Definition")]
+    [SerializeField] private BlockSO _so;
 
-    public float SpawnProbability => _spawnProbability;
+    private float _currentHealth;
+
+    public float SpawnProbability => _so != null ? _so.SpawnProbability : 0.1f;
     public virtual bool CanBeDestroyed => true;
-    public virtual ResourceType ResourceType => ResourceType.None;
+    public ResourceType ResourceType => _so != null ? _so.ResourceType : ResourceType.None;
+    public float MaxHealth => _so != null ? _so.MaxHealth : 1f;
 
-    public void Explode()
+    private void OnEnable()
     {
-        Explode(transform.position, 0f);
+        _currentHealth = MaxHealth;
     }
 
-    public void Explode(Vector3 hitPosition)
-    {
-        Explode(hitPosition, 0f);
-    }
-
-    public void Explode(Vector3 hitPosition, float hitRadius)
+    public void TakeDamage(float damage, Vector3 hitPosition)
     {
         if (!CanBeDestroyed)
-        {
             return;
-        }
 
+        _currentHealth -= damage;
+
+        if (_currentHealth <= 0f)
+        {
+            Die(hitPosition);
+        }
+    }
+
+    private void Die(Vector3 hitPosition)
+    {
         if (ResourceType != ResourceType.None)
         {
             CurrencyFlyAnimation.Instance?.Play(ResourceType, transform.position);
@@ -35,5 +42,22 @@ public abstract class Block : MonoBehaviour
         GameObjectPool.Instance.Release(gameObject);
     }
 
-    protected abstract void GiveResource();
+    protected virtual void GiveResource()
+    {
+        if (_so == null || ResourceType == ResourceType.None)
+            return;
+
+        int amount = _so.ResourceAmount;
+
+        if (PlayerStatsManager.Instance != null)
+        {
+            float doubleChance = PlayerStatsManager.Instance.GetDoubleResourceChance(ResourceType);
+            if (doubleChance > 0f && Random.value < doubleChance)
+            {
+                amount *= 2;
+            }
+        }
+
+        ResourceManager.Instance.AddResource(ResourceType, amount);
+    }
 }
