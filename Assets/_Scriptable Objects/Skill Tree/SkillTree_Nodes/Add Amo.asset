@@ -12,12 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
   m_Name: Add Amo
   m_EditorClassIdentifier: 
-  _displayName: Add Amo
+  _displayName: Add Ammo
   _description: Increase Ammo from 1 to 5
-  _icon: {fileID: 0}
+  _icon: {fileID: 21300000, guid: 26ba8e730f857e443912b7c4f0cfd1c4, type: 3}
+  _nodeId: 413f3a3226e44cf5bdedd2aa30b86541
   _childNodes:
   - {fileID: 11400000, guid: 8b6b608063240424f9e58df208e5924f, type: 2}
   - {fileID: 11400000, guid: 6e5d3f382e1e5574b8ee68efe6db79ce, type: 2}
+  _additionalRequiredNodes: []
+  _branch: 0
+  _accentColorOverride: {r: 0, g: 0, b: 0, a: 0}
+  _maxRank: 1
+  _costGrowth: 1
   _costs:
   - CurrencyType: 6
     Amount: 1

@@ -4,6 +4,7 @@ using UnityEngine;
 public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
 {
     [SerializeField] private SkillTreeSO _treeSo;
+    [SerializeField] private bool _enablePersistence = true;
 
     private SkillTreeRuntimeState _runtimeState;
 
@@ -26,22 +27,36 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
         }
 
         _runtimeState = new SkillTreeRuntimeState(_treeSo);
-        Initialize();
+
+        bool loaded = _enablePersistence && SkillTreeSaveService.Load(_runtimeState);
+        Initialize(loaded);
     }
 
-    private void Initialize()
+    private void Initialize(bool loadedFromSave)
     {
         SkillTreeNodeSO root = _treeSo.RootNode;
-        if (root == null)
-            return;
+        if (root == null) return;
 
+        // Always ensure root is revealed.
         SkillTreeNodeState rootState = _runtimeState.GetState(root);
         if (!rootState.IsRevealed)
         {
             rootState.IsRevealed = true;
             SkillTreeEvents.RaiseNodeRevealed(root);
-            SkillTreeEvents.RaiseStateChanged();
         }
+
+        if (loadedFromSave)
+        {
+            // After save load, walk the graph and re-reveal children of any
+            // purchased node (in case the save didn't store reveal flags consistently).
+            foreach (var kvp in _runtimeState.GetAll())
+            {
+                if (kvp.Value.IsPurchased)
+                    RevealChildren(kvp.Key);
+            }
+        }
+
+        SkillTreeEvents.RaiseStateChanged();
     }
 
     public SkillTreeNodeState GetState(SkillTreeNodeSO node)
@@ -49,66 +64,116 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
         return _runtimeState.GetState(node);
     }
 
-    public bool CanPurchaseNode(SkillTreeNodeSO node)
+    public bool IsNodePurchasable(SkillTreeNodeSO node)
     {
-        if (_runtimeState == null)
-            return false;
+        if (_runtimeState == null) return false;
+        if (!_runtimeState.TryGetState(node, out SkillTreeNodeState state)) return false;
+        if (!state.IsRevealed) return false;
+        if (state.IsMaxed(node.MaxRank)) return false;
+        if (!ArePrerequisitesMet(node)) return false;
+        return true;
+    }
 
-        if (!_runtimeState.TryGetState(node, out SkillTreeNodeState state))
-            return false;
+    public bool ArePrerequisitesMet(SkillTreeNodeSO node)
+    {
+        if (node.AdditionalRequiredNodes == null) return true;
 
-        if (!state.IsRevealed || state.IsPurchased)
-            return false;
+        for (int i = 0; i < node.AdditionalRequiredNodes.Count; i++)
+        {
+            SkillTreeNodeSO required = node.AdditionalRequiredNodes[i];
+            if (required == null) continue;
+            if (!_runtimeState.TryGetState(required, out SkillTreeNodeState s) || !s.IsPurchased)
+                return false;
+        }
+        return true;
+    }
 
-        IReadOnlyList<SkillTreeCost> costs = node.Costs;
+    public bool CanAfford(SkillTreeNodeSO node)
+    {
+        if (_runtimeState == null) return false;
+        if (!_runtimeState.TryGetState(node, out SkillTreeNodeState state)) return false;
+        if (state.IsMaxed(node.MaxRank)) return false;
+
+        IReadOnlyList<SkillTreeCost> costs = node.GetCostsForRank(state.CurrentRank + 1);
         for (int i = 0; i < costs.Count; i++)
         {
             SkillTreeCost cost = costs[i];
             if (ResourceManager.Instance.GetBalance(cost.CurrencyType) < cost.Amount)
                 return false;
         }
-
         return true;
+    }
+
+    public bool CanPurchaseNode(SkillTreeNodeSO node)
+    {
+        return IsNodePurchasable(node) && CanAfford(node);
+    }
+
+    public IReadOnlyList<SkillTreeCost> GetNextRankCosts(SkillTreeNodeSO node)
+    {
+        if (!_runtimeState.TryGetState(node, out SkillTreeNodeState state))
+            return System.Array.Empty<SkillTreeCost>();
+        if (state.IsMaxed(node.MaxRank))
+            return System.Array.Empty<SkillTreeCost>();
+        return node.GetCostsForRank(state.CurrentRank + 1);
     }
 
     public bool TryPurchaseNode(SkillTreeNodeSO node)
     {
         if (!CanPurchaseNode(node))
+        {
+            SkillTreeEvents.RaiseNodePurchaseFailed(node);
             return false;
+        }
 
-        IReadOnlyList<SkillTreeCost> costs = node.Costs;
+        SkillTreeNodeState state = _runtimeState.GetState(node);
+        int newRank = state.CurrentRank + 1;
+
+        IReadOnlyList<SkillTreeCost> costs = node.GetCostsForRank(newRank);
         for (int i = 0; i < costs.Count; i++)
         {
             SkillTreeCost cost = costs[i];
             ResourceManager.Instance.Spend(cost.CurrencyType, cost.Amount);
         }
 
-        SkillTreeNodeState state = _runtimeState.GetState(node);
-        state.IsPurchased = true;
+        bool wasFirstPurchase = state.CurrentRank == 0;
+        state.CurrentRank = newRank;
 
         IReadOnlyList<SkillEffectSO> effects = node.Effects;
-        for (int i = 0; i < effects.Count; i++)
+        if (effects != null)
         {
-            effects[i].Apply();
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (effects[i] != null)
+                    effects[i].ApplyRank(newRank);
+            }
         }
 
-        SkillTreeEvents.RaiseNodePurchased(node);
+        if (wasFirstPurchase)
+        {
+            SkillTreeEvents.RaiseNodePurchased(node);
+            RevealChildren(node);
+        }
 
-        RevealChildren(node);
+        SkillTreeEvents.RaiseNodeRankUp(node, newRank);
+
+        if (state.IsMaxed(node.MaxRank))
+            SkillTreeEvents.RaiseNodeMaxed(node);
 
         SkillTreeEvents.RaiseStateChanged();
+
+        if (_enablePersistence)
+            SkillTreeSaveService.Save(_runtimeState);
+
         return true;
     }
 
     public void SelectNode(SkillTreeNodeSO node)
     {
-        if (_runtimeState == null)
-            return;
+        if (_runtimeState == null) return;
 
         foreach (SkillTreeNodeState s in _runtimeState.GetAllStates())
-        {
             s.IsSelected = false;
-        }
 
         _runtimeState.GetState(node).IsSelected = true;
         SkillTreeEvents.RaiseStateChanged();
@@ -116,25 +181,31 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
 
     public void ClearSelection()
     {
-        if (_runtimeState == null)
-            return;
+        if (_runtimeState == null) return;
 
         foreach (SkillTreeNodeState s in _runtimeState.GetAllStates())
-        {
             s.IsSelected = false;
-        }
 
         SkillTreeEvents.RaiseStateChanged();
+    }
+
+    public void Save()
+    {
+        if (_enablePersistence && _runtimeState != null)
+            SkillTreeSaveService.Save(_runtimeState);
     }
 
     private void RevealChildren(SkillTreeNodeSO node)
     {
         IReadOnlyList<SkillTreeNodeSO> children = node.ChildNodes;
+        if (children == null) return;
+
         for (int i = 0; i < children.Count; i++)
         {
             SkillTreeNodeSO child = children[i];
-            SkillTreeNodeState childState = _runtimeState.GetState(child);
+            if (child == null) continue;
 
+            SkillTreeNodeState childState = _runtimeState.GetState(child);
             if (!childState.IsRevealed)
             {
                 childState.IsRevealed = true;

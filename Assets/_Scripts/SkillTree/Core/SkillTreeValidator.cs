@@ -41,6 +41,18 @@ public static class SkillTreeValidator
                 error = $"Duplicate node found: '{node.name}'.";
                 return false;
             }
+
+            if (node.MaxRank < 1)
+            {
+                error = $"Node '{node.name}' has MaxRank < 1.";
+                return false;
+            }
+
+            if (node.CostGrowth < 1f)
+            {
+                error = $"Node '{node.name}' has CostGrowth < 1.";
+                return false;
+            }
         }
 
         if (!nodeSet.Contains(treeSo.RootNode))
@@ -52,21 +64,34 @@ public static class SkillTreeValidator
         for (int i = 0; i < treeSo.Nodes.Count; i++)
         {
             SkillTreeNodeSO node = treeSo.Nodes[i];
-            if (node.ChildNodes == null)
-                continue;
 
-            for (int j = 0; j < node.ChildNodes.Count; j++)
+            if (node.ChildNodes != null)
             {
-                SkillTreeNodeSO child = node.ChildNodes[j];
-                if (child != null && !nodeSet.Contains(child))
+                for (int j = 0; j < node.ChildNodes.Count; j++)
                 {
-                    error = $"Node '{node.name}' has child '{child.name}' not in the tree.";
-                    return false;
+                    SkillTreeNodeSO child = node.ChildNodes[j];
+                    if (child != null && !nodeSet.Contains(child))
+                    {
+                        error = $"Node '{node.name}' has child '{child.name}' not in the tree.";
+                        return false;
+                    }
+                }
+            }
+
+            if (node.AdditionalRequiredNodes != null)
+            {
+                for (int j = 0; j < node.AdditionalRequiredNodes.Count; j++)
+                {
+                    SkillTreeNodeSO required = node.AdditionalRequiredNodes[j];
+                    if (required != null && !nodeSet.Contains(required))
+                    {
+                        error = $"Node '{node.name}' requires '{required.name}' not in the tree.";
+                        return false;
+                    }
                 }
             }
         }
 
-        // Cycle detection
         for (int i = 0; i < treeSo.Nodes.Count; i++)
         {
             HashSet<SkillTreeNodeSO> visited = new();

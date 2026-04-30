@@ -15,7 +15,10 @@ public class Block : MonoBehaviour
 
     private void OnEnable()
     {
-        _currentHealth = MaxHealth;
+        float multiplier = PlayerStatsManager.Instance != null
+            ? PlayerStatsManager.Instance.BlockHealthMultiplier
+            : 1f;
+        _currentHealth = Mathf.Max(0.05f, MaxHealth * multiplier);
     }
 
     public void TakeDamage(float damage, Vector3 hitPosition)

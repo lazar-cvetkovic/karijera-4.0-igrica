@@ -733,6 +733,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _treeSo: {fileID: 11400000, guid: cb00bc7339a81a14286e438106e5f6be, type: 2}
+  _enablePersistence: 1
 --- !u!114 &966424485
 MonoBehaviour:
   m_ObjectHideFlags: 0

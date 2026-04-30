@@ -1,20 +1,32 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(menuName = "Game/Skill Effects/Double Resource", fileName = "DoubleResourceEffect")]
 public class DoubleResourceEffectSO : SkillEffectSO
 {
     [SerializeField] private ResourceType _resourceType = ResourceType.Diamond;
-    [SerializeField, Range(0f, 1f)] private float _doubleChance = 0.25f;
+    [FormerlySerializedAs("_doubleChance")]
+    [SerializeField, Range(0f, 1f)] private float _chancePerRank = 0.05f;
+
+    public override void ApplyRank(int rankApplied)
+    {
+        AddDelta(_chancePerRank);
+    }
 
     public override void Apply()
     {
-        float current = PlayerStatsManager.Instance.GetDoubleResourceChance(_resourceType);
-        PlayerStatsManager.Instance.SetDoubleResourceChance(_resourceType, current + _doubleChance);
+        AddDelta(_chancePerRank);
     }
 
-    public override void Revert()
+    private void AddDelta(float delta)
     {
         float current = PlayerStatsManager.Instance.GetDoubleResourceChance(_resourceType);
-        PlayerStatsManager.Instance.SetDoubleResourceChance(_resourceType, current - _doubleChance);
+        PlayerStatsManager.Instance.SetDoubleResourceChance(_resourceType, current + delta);
+    }
+
+    public override string FormatPreview(int rank)
+    {
+        float total = _chancePerRank * Mathf.Max(0, rank) * 100f;
+        return $"Double {_resourceType} +{total:0.#}%";
     }
 }

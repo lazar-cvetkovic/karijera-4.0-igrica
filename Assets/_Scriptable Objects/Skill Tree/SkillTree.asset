@@ -15,6 +15,7 @@ MonoBehaviour:
   _displayName: SkillTree
   _rootNode: {fileID: 11400000, guid: 6a416d6059a5c91419d4a70dff98a5c2, type: 2}
   _nodes:
-  - {fileID: 11400000, guid: 6e5d3f382e1e5574b8ee68efe6db79ce, type: 2}
   - {fileID: 11400000, guid: 8b6b608063240424f9e58df208e5924f, type: 2}
   - {fileID: 11400000, guid: 6a416d6059a5c91419d4a70dff98a5c2, type: 2}
+  - {fileID: 11400000, guid: dc1a1524610ea964f93c5d8c525a7abe, type: 2}
+  - {fileID: 11400000, guid: 6e5d3f382e1e5574b8ee68efe6db79ce, type: 2}

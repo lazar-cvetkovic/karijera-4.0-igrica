@@ -1,17 +1,25 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(menuName = "Game/Skill Effects/Increase Damage", fileName = "IncreaseDamageEffect")]
 public class IncreaseDamageEffectSO : SkillEffectSO
 {
-    [SerializeField] private float _damageIncrease = 1f;
+    [FormerlySerializedAs("_damageIncrease")]
+    [SerializeField] private float _damagePerRank = 1f;
+
+    public override void ApplyRank(int rankApplied)
+    {
+        PlayerStatsManager.Instance.AddBonusDamage(_damagePerRank);
+    }
 
     public override void Apply()
     {
-        PlayerStatsManager.Instance.AddBonusDamage(_damageIncrease);
+        PlayerStatsManager.Instance.AddBonusDamage(_damagePerRank);
     }
 
-    public override void Revert()
+    public override string FormatPreview(int rank)
     {
-        PlayerStatsManager.Instance.AddBonusDamage(-_damageIncrease);
+        float total = _damagePerRank * Mathf.Max(0, rank);
+        return $"Damage +{total:0.##}";
     }
 }

@@ -14,6 +14,7 @@ public class GameManager : SingletonPersistent<GameManager>
     public void StartNewGame()
     {
         PlayerStatsManager.Instance.ResetForNewGame();
+        PlayerStatsManager.Instance.GrantStartingResources();
         CurrentState = GameState.Playing;
 
         BlockSpawner spawner = FindObjectOfType<BlockSpawner>();

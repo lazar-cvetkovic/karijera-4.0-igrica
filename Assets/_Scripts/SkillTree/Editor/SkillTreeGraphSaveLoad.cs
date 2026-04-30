@@ -85,6 +85,16 @@ public static class SkillTreeGraphSaveLoad
             so.FindProperty("_description").stringValue = gNode.Description ?? "";
             so.FindProperty("_icon").objectReferenceValue = gNode.Icon;
 
+            // Auto-assign a stable runtime id if missing
+            var nodeIdProp = so.FindProperty("_nodeId");
+            if (nodeIdProp != null && string.IsNullOrEmpty(nodeIdProp.stringValue))
+                nodeIdProp.stringValue = System.Guid.NewGuid().ToString("N");
+
+            // Progression
+            so.FindProperty("_maxRank").intValue = Mathf.Max(1, gNode.MaxRank);
+            so.FindProperty("_costGrowth").floatValue = Mathf.Max(1f, gNode.CostGrowth);
+            so.FindProperty("_branch").enumValueIndex = (int)gNode.Branch;
+
             // Write costs
             var costsProp = so.FindProperty("_costs");
             costsProp.arraySize = gNode.Costs.Count;
@@ -101,6 +111,14 @@ public static class SkillTreeGraphSaveLoad
             for (int i = 0; i < gNode.Effects.Count; i++)
             {
                 effectsProp.GetArrayElementAtIndex(i).objectReferenceValue = gNode.Effects[i];
+            }
+
+            // Write AND prerequisites
+            var requiredProp = so.FindProperty("_additionalRequiredNodes");
+            requiredProp.arraySize = gNode.AdditionalRequired.Count;
+            for (int i = 0; i < gNode.AdditionalRequired.Count; i++)
+            {
+                requiredProp.GetArrayElementAtIndex(i).objectReferenceValue = gNode.AdditionalRequired[i];
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -205,6 +223,9 @@ public static class SkillTreeGraphSaveLoad
             gNode.Description = nodeSo.Description ?? "";
             gNode.Icon = nodeSo.Icon;
             gNode.LinkedAsset = nodeSo;
+            gNode.MaxRank = nodeSo.MaxRank;
+            gNode.CostGrowth = nodeSo.CostGrowth;
+            gNode.Branch = nodeSo.Branch;
 
             // Copy costs
             gNode.Costs.Clear();
@@ -227,6 +248,16 @@ public static class SkillTreeGraphSaveLoad
                 for (int e = 0; e < nodeSo.Effects.Count; e++)
                 {
                     gNode.Effects.Add(nodeSo.Effects[e]);
+                }
+            }
+
+            // Copy AND prerequisites
+            gNode.AdditionalRequired.Clear();
+            if (nodeSo.AdditionalRequiredNodes != null)
+            {
+                for (int r = 0; r < nodeSo.AdditionalRequiredNodes.Count; r++)
+                {
+                    gNode.AdditionalRequired.Add(nodeSo.AdditionalRequiredNodes[r]);
                 }
             }
 

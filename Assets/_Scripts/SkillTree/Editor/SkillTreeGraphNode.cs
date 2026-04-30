@@ -12,6 +12,10 @@ public class SkillTreeGraphNode : Node
     public Sprite Icon;
     public List<CostEntry> Costs = new();
     public List<SkillEffectSO> Effects = new();
+    public List<SkillTreeNodeSO> AdditionalRequired = new();
+    public int MaxRank = 1;
+    public float CostGrowth = 1f;
+    public SkillTreeBranch Branch = SkillTreeBranch.None;
     public bool IsRoot;
     public string Guid;
     public SkillTreeNodeSO LinkedAsset;
@@ -22,6 +26,7 @@ public class SkillTreeGraphNode : Node
     private readonly SkillTreeGraphView _graphView;
     private VisualElement _costsContainer;
     private VisualElement _effectsContainer;
+    private VisualElement _requiredContainer;
     private VisualElement _rootBadge;
 
     [Serializable]
@@ -59,9 +64,8 @@ public class SkillTreeGraphNode : Node
         container.style.paddingRight = 8;
         container.style.paddingBottom = 8;
         container.style.paddingTop = 4;
-        container.style.minWidth = 260;
+        container.style.minWidth = 280;
 
-        // Root badge
         _rootBadge = new Label("★ ROOT");
         _rootBadge.style.color = new Color(1f, 0.85f, 0.2f);
         _rootBadge.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -70,7 +74,6 @@ public class SkillTreeGraphNode : Node
         _rootBadge.style.display = DisplayStyle.None;
         container.Add(_rootBadge);
 
-        // Display Name
         var nameField = new TextField("Name") { value = NodeName };
         nameField.RegisterValueChangedCallback(evt =>
         {
@@ -79,18 +82,28 @@ public class SkillTreeGraphNode : Node
         });
         container.Add(nameField);
 
-        // Description
         var descField = new TextField("Description") { value = Description ?? "", multiline = true };
         descField.style.maxHeight = 60;
         descField.RegisterValueChangedCallback(evt => Description = evt.newValue);
         container.Add(descField);
 
-        // Icon
         var iconField = new ObjectField("Icon") { objectType = typeof(Sprite), allowSceneObjects = false, value = Icon };
         iconField.RegisterValueChangedCallback(evt => Icon = evt.newValue as Sprite);
         container.Add(iconField);
 
-        // Costs foldout
+        var branchField = new EnumField("Branch", Branch);
+        branchField.RegisterValueChangedCallback(evt => Branch = (SkillTreeBranch)evt.newValue);
+        container.Add(branchField);
+
+        var maxRankField = new IntegerField("Max Rank") { value = MaxRank };
+        maxRankField.RegisterValueChangedCallback(evt => MaxRank = Mathf.Max(1, evt.newValue));
+        container.Add(maxRankField);
+
+        var growthField = new FloatField("Cost Growth") { value = CostGrowth };
+        growthField.RegisterValueChangedCallback(evt => CostGrowth = Mathf.Max(1f, evt.newValue));
+        container.Add(growthField);
+
+        // Costs
         var costsFoldout = new Foldout { text = "Costs", value = false };
         _costsContainer = new VisualElement();
         costsFoldout.Add(_costsContainer);
@@ -104,7 +117,7 @@ public class SkillTreeGraphNode : Node
         costsFoldout.Add(addCostBtn);
         container.Add(costsFoldout);
 
-        // Effects foldout
+        // Effects
         var effectsFoldout = new Foldout { text = "Effects", value = false };
         _effectsContainer = new VisualElement();
         effectsFoldout.Add(_effectsContainer);
@@ -118,10 +131,25 @@ public class SkillTreeGraphNode : Node
         effectsFoldout.Add(addEffectBtn);
         container.Add(effectsFoldout);
 
+        // AND prerequisites
+        var requiredFoldout = new Foldout { text = "AND Prerequisites", value = false };
+        _requiredContainer = new VisualElement();
+        requiredFoldout.Add(_requiredContainer);
+
+        var addReqBtn = new Button(() =>
+        {
+            AdditionalRequired.Add(null);
+            RebuildRequiredUI();
+        }) { text = "+ Add Prerequisite" };
+        addReqBtn.style.marginTop = 4;
+        requiredFoldout.Add(addReqBtn);
+        container.Add(requiredFoldout);
+
         extensionContainer.Add(container);
 
         RebuildCostsUI();
         RebuildEffectsUI();
+        RebuildRequiredUI();
     }
 
     private void RebuildCostsUI()
@@ -193,6 +221,40 @@ public class SkillTreeGraphNode : Node
             row.Add(removeBtn);
 
             _effectsContainer.Add(row);
+        }
+    }
+
+    private void RebuildRequiredUI()
+    {
+        _requiredContainer.Clear();
+        for (int i = 0; i < AdditionalRequired.Count; i++)
+        {
+            int index = i;
+            var row = new VisualElement { style = { flexDirection = FlexDirection.Row, marginBottom = 2 } };
+
+            var objField = new ObjectField
+            {
+                objectType = typeof(SkillTreeNodeSO),
+                allowSceneObjects = false,
+                value = AdditionalRequired[index]
+            };
+            objField.style.flexGrow = 1;
+            objField.RegisterValueChangedCallback(evt =>
+            {
+                AdditionalRequired[index] = evt.newValue as SkillTreeNodeSO;
+            });
+            row.Add(objField);
+
+            var removeBtn = new Button(() =>
+            {
+                AdditionalRequired.RemoveAt(index);
+                RebuildRequiredUI();
+            }) { text = "−" };
+            removeBtn.style.width = 24;
+            removeBtn.style.marginLeft = 4;
+            row.Add(removeBtn);
+
+            _requiredContainer.Add(row);
         }
     }
 

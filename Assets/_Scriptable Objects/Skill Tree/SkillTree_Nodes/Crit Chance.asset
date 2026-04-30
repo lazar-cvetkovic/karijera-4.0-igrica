@@ -15,7 +15,13 @@ MonoBehaviour:
   _displayName: Crit Chance
   _description: Increase Crit Chance from 1 to 3
   _icon: {fileID: 0}
+  _nodeId: dfc589ee493d4dd98cf47a543c04f045
   _childNodes: []
+  _additionalRequiredNodes: []
+  _branch: 0
+  _accentColorOverride: {r: 0, g: 0, b: 0, a: 0}
+  _maxRank: 1
+  _costGrowth: 1
   _costs:
   - CurrencyType: 6
     Amount: 1

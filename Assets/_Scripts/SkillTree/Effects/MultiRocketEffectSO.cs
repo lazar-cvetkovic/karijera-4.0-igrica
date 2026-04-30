@@ -1,17 +1,25 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [CreateAssetMenu(menuName = "Game/Skill Effects/Multi Rocket", fileName = "MultiRocketEffect")]
 public class MultiRocketEffectSO : SkillEffectSO
 {
-    [SerializeField, Range(0f, 1f)] private float _chanceIncrease = 0.15f;
+    [FormerlySerializedAs("_chanceIncrease")]
+    [SerializeField, Range(0f, 1f)] private float _chancePerRank = 0.05f;
+
+    public override void ApplyRank(int rankApplied)
+    {
+        PlayerStatsManager.Instance.AddMultiRocketChance(_chancePerRank);
+    }
 
     public override void Apply()
     {
-        PlayerStatsManager.Instance.AddMultiRocketChance(_chanceIncrease);
+        PlayerStatsManager.Instance.AddMultiRocketChance(_chancePerRank);
     }
 
-    public override void Revert()
+    public override string FormatPreview(int rank)
     {
-        PlayerStatsManager.Instance.AddMultiRocketChance(-_chanceIncrease);
+        float total = _chancePerRank * Mathf.Max(0, rank) * 100f;
+        return $"Multi-Rocket Chance +{total:0.#}%";
     }
 }
