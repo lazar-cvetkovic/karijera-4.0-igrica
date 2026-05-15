@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FP5_Deadeye
+  m_EditorClassIdentifier: 
+  _displayName: Deadeye
+  _description: Pinpoint precision. Crit Chance +5% per rank.
+  _icon: {fileID: 0}
+  _nodeId: 0131a67e040841d8933a5e693081b1d4
+  _childNodes:
+  - {fileID: 11400000, guid: c2652f2a97a74d3c88de5f53b31edcce, type: 2}
+  _additionalRequiredNodes:
+  - {fileID: 11400000, guid: cb099bee49a74f64abaca704907358d3, type: 2}
+  - {fileID: 11400000, guid: 0dba7b66b76640beabb7adf70dda8ceb, type: 2}
+  _accentColorOverride: {r: 0.9, g: 0.3, b: 0.1, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.4
+  _costs:
+  - CurrencyType: 3
+    Amount: 4
+  _effects:
+  - {fileID: 11400000, guid: 5fbef2aad5a54da796f1d236a8f5b1dc, type: 2}

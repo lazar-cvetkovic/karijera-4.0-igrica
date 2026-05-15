@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_MS2_Earthquake
+  m_EditorClassIdentifier: 
+  _displayName: Earthquake
+  _description: Shatter everything. Radius +1.0, Block HP -5% per rank.
+  _icon: {fileID: 0}
+  _nodeId: 5fe32a1e1e054ab0a8252fc430204721
+  _childNodes:
+  - {fileID: 11400000, guid: 6a99d9a691254585a1bde549347de25f, type: 2}
+  _additionalRequiredNodes:
+  - {fileID: 11400000, guid: 1563c1cbe48f4c47a10fa65b01608bfe, type: 2}
+  _accentColorOverride: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.8
+  _costs:
+  - CurrencyType: 1
+    Amount: 5
+  _effects:
+  - {fileID: 11400000, guid: 4700db04049e4baca6adc4fda244394a, type: 2}
+  - {fileID: 11400000, guid: 3f18cebb9be64715aa487659857ae162, type: 2}

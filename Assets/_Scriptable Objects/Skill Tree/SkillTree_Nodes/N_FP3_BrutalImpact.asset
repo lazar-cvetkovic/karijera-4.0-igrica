@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FP3_BrutalImpact
+  m_EditorClassIdentifier: 
+  _displayName: Brutal Impact
+  _description: Devastating criticals. Crit Multiplier +0.25x per rank.
+  _icon: {fileID: 0}
+  _nodeId: 5597d836f96a4b1c8853e8e14221167c
+  _childNodes:
+  - {fileID: 11400000, guid: af18c34307c5480ab90d52d155524e52, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.9, g: 0.3, b: 0.1, a: 1}
+  _maxRank: 4
+  _costGrowth: 1.5
+  _costs:
+  - CurrencyType: 2
+    Amount: 8
+  _effects:
+  - {fileID: 11400000, guid: 1dd467168f08444d8c30c3ef4d3da262, type: 2}

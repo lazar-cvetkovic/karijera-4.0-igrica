@@ -12,18 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
   m_Name: Increase damage 2
   m_EditorClassIdentifier: 
-  _displayName: Increase damage 2
+  _displayName: Keen Eye
   _description: 
-  _icon: {fileID: 21300000, guid: b2f457c22410d774496134f82711a71d, type: 3}
+  _icon: {fileID: 21300000, guid: 8001beab71f009642bcb0ef02ee2ad67, type: 3}
   _nodeId: 7c569dd2985649239b6bd7f2d9b89aea
   _childNodes: []
   _additionalRequiredNodes: []
-  _branch: 0
   _accentColorOverride: {r: 0, g: 0, b: 0, a: 0}
   _maxRank: 1
   _costGrowth: 1
   _costs:
   - CurrencyType: 4
-    Amount: 1
+    Amount: 5
   _effects:
-  - {fileID: 11400000, guid: 736656d550270104f99621f4a9878de9, type: 2}
+  - {fileID: 11400000, guid: e3c83e09277b3164db4c0fde78b86b53, type: 2}
+  - {fileID: 0}

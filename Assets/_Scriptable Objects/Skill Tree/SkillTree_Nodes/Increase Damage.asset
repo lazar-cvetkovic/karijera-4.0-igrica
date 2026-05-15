@@ -12,19 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
   m_Name: Increase Damage
   m_EditorClassIdentifier: 
-  _displayName: Increase Damage
+  _displayName: Sharper Warheads
   _description: Increase Damage from 1 to 3
-  _icon: {fileID: 21300000, guid: 14e808999c94783429baf42c946818d2, type: 3}
+  _icon: {fileID: 21300000, guid: 073bf1eda734fd34fad536bb6518d34d, type: 3}
   _nodeId: 9a7899de048149569ccadd0b6d569cfe
   _childNodes:
   - {fileID: 11400000, guid: dc1a1524610ea964f93c5d8c525a7abe, type: 2}
   _additionalRequiredNodes: []
-  _branch: 0
   _accentColorOverride: {r: 0, g: 0, b: 0, a: 0}
   _maxRank: 1
   _costGrowth: 1
   _costs:
-  - CurrencyType: 4
-    Amount: 1
+  - CurrencyType: 6
+    Amount: 3
   _effects:
   - {fileID: 11400000, guid: 9e1d98b62f3cb694b88a5bcdc71305bc, type: 2}
+  - {fileID: 0}

@@ -4,7 +4,6 @@ using UnityEngine;
 public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
 {
     [SerializeField] private SkillTreeSO _treeSo;
-    [SerializeField] private bool _enablePersistence = true;
 
     private SkillTreeRuntimeState _runtimeState;
 
@@ -27,9 +26,7 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
         }
 
         _runtimeState = new SkillTreeRuntimeState(_treeSo);
-
-        bool loaded = _enablePersistence && SkillTreeSaveService.Load(_runtimeState);
-        Initialize(loaded);
+        Initialize(false);
     }
 
     private void Initialize(bool loadedFromSave)
@@ -162,9 +159,6 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
 
         SkillTreeEvents.RaiseStateChanged();
 
-        if (_enablePersistence)
-            SkillTreeSaveService.Save(_runtimeState);
-
         return true;
     }
 
@@ -189,11 +183,6 @@ public class SkillTreeManager : SingletonPersistent<SkillTreeManager>
         SkillTreeEvents.RaiseStateChanged();
     }
 
-    public void Save()
-    {
-        if (_enablePersistence && _runtimeState != null)
-            SkillTreeSaveService.Save(_runtimeState);
-    }
 
     private void RevealChildren(SkillTreeNodeSO node)
     {

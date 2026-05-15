@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skill Tree Viewer</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0a1a;font-family:'Segoe UI',sans-serif;overflow:hidden;color:#e0e0e0}
+#canvas{position:absolute;top:0;left:0}
+#tooltip{position:fixed;display:none;background:rgba(10,10,30,0.95);border:1px solid #555;border-radius:8px;padding:12px 16px;pointer-events:none;z-index:100;max-width:280px;box-shadow:0 4px 20px rgba(0,0,0,0.6)}
+#tooltip h3{margin-bottom:4px;font-size:14px}
+#tooltip .desc{color:#aaa;font-size:12px;margin-bottom:6px}
+#tooltip .stats{font-size:11px;color:#8cf}
+#tooltip .cost{font-size:11px;color:#fc5}
+#tooltip .req{font-size:11px;color:#f88}
+#legend{position:fixed;bottom:16px;left:16px;background:rgba(10,10,30,0.85);border:1px solid #333;border-radius:8px;padding:12px;font-size:12px;z-index:50}
+#legend div{display:flex;align-items:center;margin:3px 0}
+#legend span{width:12px;height:12px;border-radius:3px;display:inline-block;margin-right:8px}
+#controls{position:fixed;top:16px;right:16px;background:rgba(10,10,30,0.85);border:1px solid #333;border-radius:8px;padding:10px;font-size:12px;z-index:50}
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="tooltip"><h3 id="tt-name"></h3><div class="desc" id="tt-desc"></div><div class="stats" id="tt-stats"></div><div class="cost" id="tt-cost"></div><div class="req" id="tt-req"></div></div>
+<div id="legend">
+<b style="margin-bottom:6px;display:block">Branches</b>
+<div><span style="background:#e64d1a"></span>Firepower</div>
+<div><span style="background:#f2b31a"></span>Demolition</div>
+<div><span style="background:#33d94d"></span>Fortune</div>
+<div><span style="background:#3380f2"></span>Arsenal</div>
+<div><span style="background:#b333e6"></span>Mastery</div>
+</div>
+<div id="controls">Scroll to zoom · Drag to pan</div>
+<script>
+const RES = ['None','Diamond','Amethyst','Emerald','Gold','Ruby','Silver'];
+const COLORS = {
+  root:'#ffffff', FP:'#e64d1a', DM:'#f2b31a', FO:'#33d94d', AR:'#3380f2', MS:'#b333e6'
+};
+
+function branch(id){ return id==='R0'?'root':id.substring(0,2); }
+function color(id){ return COLORS[branch(id)]||'#888'; }
+
+const nodes = [
+  {id:'R0',name:'First Spark',desc:'Ammo +2',rank:1,cost:'2 Silver',children:['FP1','DM1','FO1','AR1'],req:[]},
+  {id:'FP1',name:'Sharper Warheads',desc:'Damage +0.25/rank',rank:5,cost:'3 Silver ×1.4',children:['FP2'],req:[]},
+  {id:'FP2',name:'Keen Eye',desc:'Crit Chance +3%/rank',rank:5,cost:'5 Gold ×1.3',children:['FP3','FP4'],req:[]},
+  {id:'FP3',name:'Brutal Impact',desc:'Crit Mult +0.25×/rank',rank:4,cost:'8 Amethyst ×1.5',children:['FP5'],req:[]},
+  {id:'FP4',name:'Armor Piercing',desc:'Damage +0.5/rank',rank:5,cost:'6 Ruby ×1.5',children:['FP5'],req:[]},
+  {id:'FP5',name:'Deadeye',desc:'Crit Chance +5%/rank',rank:3,cost:'4 Emerald ×1.4',children:['FP6'],req:['FP3','FP4']},
+  {id:'FP6',name:'Supercharged Payload',desc:'Damage +1.0/rank',rank:3,cost:'3 Emerald + 1 Diamond ×1.6',children:['MS1'],req:[]},
+  {id:'DM1',name:'Wider Blast',desc:'Radius +0.3/rank',rank:5,cost:'3 Silver ×1.4',children:['DM2'],req:[]},
+  {id:'DM2',name:'Structural Weakness',desc:'Block HP -5%/rank',rank:5,cost:'5 Gold ×1.3',children:['DM3','DM4'],req:[]},
+  {id:'DM3',name:'Expanding Shockwave',desc:'Radius +0.5/rank',rank:4,cost:'8 Amethyst ×1.5',children:['DM5'],req:[]},
+  {id:'DM4',name:'Crumbling Core',desc:'Block HP -8%/rank',rank:4,cost:'6 Ruby ×1.5',children:['DM5'],req:[]},
+  {id:'DM5',name:'Seismic Charge',desc:'Radius +0.75/rank',rank:3,cost:'5 Emerald ×1.4',children:['DM6'],req:['DM3','DM4']},
+  {id:'DM6',name:'Paper Thin',desc:'Block HP -10%/rank',rank:2,cost:'3 Emerald + 1 Diamond ×1.6',children:['MS2'],req:[]},
+  {id:'FO1',name:'Silver Lining',desc:'Double Silver +5%/rank',rank:5,cost:'4 Silver ×1.3',children:['FO2'],req:[]},
+  {id:'FO2',name:'Golden Touch',desc:'Double Gold +5%/rank',rank:4,cost:'4 Gold ×1.4',children:['FO3','FO4'],req:[]},
+  {id:'FO3',name:'Gem Collector',desc:'Double Amethyst +5%/rank',rank:4,cost:'6 Amethyst ×1.5',children:['FO5'],req:[]},
+  {id:'FO4',name:'Head Start',desc:'Start +3 Silver/rank',rank:5,cost:'8 Gold ×1.3',children:['FO5'],req:[]},
+  {id:'FO5',name:'Rare Extraction',desc:'Double Ruby & Emerald +4%/rank',rank:3,cost:'5 Ruby ×1.5',children:['FO6'],req:['FO3','FO4']},
+  {id:'FO6',name:'Diamond Hands',desc:'Double Diamond +5%/rank',rank:3,cost:'2 Diamond ×1.6',children:['MS3'],req:[]},
+  {id:'AR1',name:'Extra Rounds',desc:'Ammo +2/rank',rank:5,cost:'3 Silver ×1.3',children:['AR2'],req:[]},
+  {id:'AR2',name:'Lucky Chamber',desc:'Ammo Refund +2%/rank',rank:5,cost:'5 Gold ×1.3',children:['AR3','AR4'],req:[]},
+  {id:'AR3',name:'Double Tap',desc:'Multi-Rocket +3%/rank',rank:5,cost:'8 Amethyst ×1.5',children:['AR5'],req:[]},
+  {id:'AR4',name:'Deep Magazine',desc:'Ammo +3/rank',rank:5,cost:'6 Ruby ×1.4',children:['AR5'],req:[]},
+  {id:'AR5',name:'Endless Barrage',desc:'Ammo Refund +3%/rank',rank:4,cost:'5 Emerald ×1.5',children:['AR6'],req:['AR3','AR4']},
+  {id:'AR6',name:'Nuclear Rocket',desc:'Unlock Nuclear Rocket',rank:1,cost:'3 Diamond',children:['AR7','MS4'],req:[]},
+  {id:'AR7',name:'Nuclear Upgrade',desc:'Nuclear spawn +5%, dmg ×+0.5/rank',rank:3,cost:'5 Diamond ×1.8',children:[],req:[]},
+  {id:'MS1',name:'Inferno',desc:'Dmg +1.5, Crit +3%/rank',rank:3,cost:'5 Diamond ×1.8',children:['MS5'],req:['DM2']},
+  {id:'MS2',name:'Earthquake',desc:'Radius +1.0, Block HP -5%/rank',rank:3,cost:'5 Diamond ×1.8',children:['MS5'],req:['AR2']},
+  {id:'MS3',name:'Midas Touch',desc:'Double ALL resources +3%/rank',rank:3,cost:'6 Diamond ×1.8',children:['MS6'],req:['FP2']},
+  {id:'MS4',name:'Bullet Storm',desc:'Multi-Rocket +5%, Ammo +5/rank',rank:3,cost:'5 Diamond ×1.8',children:['MS6'],req:['FO2']},
+  {id:'MS5',name:'Singularity',desc:'All stats up per rank',rank:3,cost:'10 Diamond ×2.0',children:['MS7'],req:['MS1','MS2']},
+  {id:'MS6',name:'Infinite Potential',desc:'Refund +5%, Start +5 all res/rank',rank:3,cost:'10 Diamond ×2.0',children:['MS7'],req:['MS3','MS4']},
+  {id:'MS7',name:'Omega',desc:'Ultimate power. All stats massively boosted.',rank:1,cost:'50 Diamond',children:[],req:['MS5','MS6']},
+];
+
+const byId = {};
+nodes.forEach(n => byId[n.id] = n);
+
+// Layout: assign x,y positions using columns per branch
+// Rows: 0=root, 1=tier1, 2=tier2, 3=tier3 left, 4=tier3 right, 5=convergence, 6=capstone, 7+=mastery
+const layout = {
+  R0:[0,0],
+  FP1:[-3,1],FP2:[-3,2],FP3:[-3.8,3],FP4:[-2.2,3],FP5:[-3,4],FP6:[-3,5],
+  DM1:[-1,1],DM2:[-1,2],DM3:[-1.8,3],DM4:[-0.2,3],DM5:[-1,4],DM6:[-1,5],
+  FO1:[1,1],FO2:[1,2],FO3:[0.2,3],FO4:[1.8,3],FO5:[1,4],FO6:[1,5],
+  AR1:[3,1],AR2:[3,2],AR3:[2.2,3],AR4:[3.8,3],AR5:[3,4],AR6:[3,5],AR7:[4.2,6],
+  MS1:[-3,6],MS2:[-1,6],MS3:[1,6],MS4:[3,6],
+  MS5:[-1,7],MS6:[1,7],MS7:[0,8]
+};
+
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+let W, H, ox=0, oy=0, scale=1, drag=false, lx=0, ly=0, hovered=null;
+
+function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; draw(); }
+window.addEventListener('resize', resize);
+
+const CELL=120, RAD=28;
+
+function worldToScreen(wx, wy){
+  return [W/2 + (wx*CELL + ox)*scale, 100 + (wy*CELL + oy)*scale];
+}
+
+function drawArrow(x1,y1,x2,y2,col,dashed){
+  const dx=x2-x1, dy=y2-y1, len=Math.sqrt(dx*dx+dy*dy);
+  const ux=dx/len, uy=dy/len;
+  const sx=x1+ux*RAD, sy=y1+uy*RAD;
+  const ex=x2-ux*RAD, ey=y2-uy*RAD;
+  ctx.beginPath();
+  ctx.strokeStyle=col;
+  ctx.lineWidth=2*scale;
+  if(dashed) ctx.setLineDash([6*scale,4*scale]); else ctx.setLineDash([]);
+  ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke();
+  ctx.setLineDash([]);
+  // arrowhead
+  const a=Math.atan2(ey-sy,ex-sx), s=8*scale;
+  ctx.beginPath();ctx.fillStyle=col;
+  ctx.moveTo(ex,ey);
+  ctx.lineTo(ex-s*Math.cos(a-0.4),ey-s*Math.sin(a-0.4));
+  ctx.lineTo(ex-s*Math.cos(a+0.4),ey-s*Math.sin(a+0.4));
+  ctx.fill();
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // Draw connections
+  nodes.forEach(n=>{
+    const [x1,y1]=worldToScreen(layout[n.id][0],layout[n.id][1]);
+    n.children.forEach(cid=>{
+      const [x2,y2]=worldToScreen(layout[cid][0],layout[cid][1]);
+      const c=color(n.id);
+      drawArrow(x1,y1,x2,y2,c+'bb',false);
+    });
+    // Draw requirement lines (dashed)
+    n.req.forEach(rid=>{
+      const [x2,y2]=worldToScreen(layout[rid][0],layout[rid][1]);
+      drawArrow(x2,y2,x1,y1,'#ff666688',true);
+    });
+  });
+  // Draw nodes
+  nodes.forEach(n=>{
+    const [x,y]=worldToScreen(layout[n.id][0],layout[n.id][1]);
+    const c=color(n.id);
+    const isHov = hovered===n.id;
+    const r = RAD*scale*(isHov?1.15:1);
+    // Glow
+    if(isHov){
+      const g=ctx.createRadialGradient(x,y,r*0.5,x,y,r*2);
+      g.addColorStop(0,c+'44');g.addColorStop(1,c+'00');
+      ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r*2,0,Math.PI*2);ctx.fill();
+    }
+    // Node circle
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    const grad=ctx.createRadialGradient(x-r*0.3,y-r*0.3,0,x,y,r);
+    grad.addColorStop(0,c);grad.addColorStop(1,c+'88');
+    ctx.fillStyle=grad;ctx.fill();
+    ctx.strokeStyle=isHov?'#fff':c;ctx.lineWidth=(isHov?3:1.5)*scale;ctx.stroke();
+    // Rank badge
+    if(n.rank>1){
+      ctx.fillStyle='rgba(0,0,0,0.7)';
+      ctx.beginPath();ctx.arc(x+r*0.7,y+r*0.7,8*scale,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#fff';ctx.font=`bold ${9*scale}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(n.rank,x+r*0.7,y+r*0.7);
+    }
+    // Label
+    ctx.fillStyle='#e0e0e0';ctx.font=`${Math.max(9,10*scale)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='top';
+    const label = n.name.length>16?n.name.substring(0,14)+'..':n.name;
+    ctx.fillText(label,x,y+r+4*scale);
+    // ID badge
+    ctx.fillStyle='#888';ctx.font=`${Math.max(7,8*scale)}px sans-serif`;
+    ctx.fillText(n.id,x,y+r+16*scale);
+  });
+}
+
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const zf=e.deltaY<0?1.1:0.9;
+  scale=Math.max(0.3,Math.min(3,scale*zf));
+  draw();
+});
+canvas.addEventListener('mousedown',e=>{drag=true;lx=e.clientX;ly=e.clientY});
+canvas.addEventListener('mouseup',()=>drag=false);
+canvas.addEventListener('mouseleave',()=>drag=false);
+canvas.addEventListener('mousemove',e=>{
+  if(drag){ox+=(e.clientX-lx)/scale;oy+=(e.clientY-ly)/scale;lx=e.clientX;ly=e.clientY;draw();return;}
+  // Hit test
+  let found=null;
+  nodes.forEach(n=>{
+    const [x,y]=worldToScreen(layout[n.id][0],layout[n.id][1]);
+    const dx=e.clientX-x,dy=e.clientY-y;
+    if(dx*dx+dy*dy<(RAD*scale+5)*(RAD*scale+5)) found=n.id;
+  });
+  if(found!==hovered){
+    hovered=found;draw();
+    const tt=document.getElementById('tooltip');
+    if(found){
+      const n=byId[found];
+      document.getElementById('tt-name').textContent=`${n.name} [${n.id}]`;
+      document.getElementById('tt-desc').textContent=n.desc;
+      document.getElementById('tt-stats').textContent=`Max Rank: ${n.rank}`;
+      document.getElementById('tt-cost').textContent=`Cost: ${n.cost}`;
+      document.getElementById('tt-req').textContent=n.req.length?`Requires: ${n.req.map(r=>byId[r].name).join(' + ')}`:'';
+      tt.style.display='block';
+    } else { tt.style.display='none'; }
+  }
+  if(found){
+    const tt=document.getElementById('tooltip');
+    tt.style.left=Math.min(e.clientX+16,W-300)+'px';
+    tt.style.top=Math.min(e.clientY+16,H-140)+'px';
+  }
+});
+
+resize();
+// Center the view
+oy = -50;
+draw();
+</script>
+</body>
+</html>

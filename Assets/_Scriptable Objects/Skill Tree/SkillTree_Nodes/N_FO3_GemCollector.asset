@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FO3_GemCollector
+  m_EditorClassIdentifier: 
+  _displayName: Gem Collector
+  _description: Keen eye for gems. Double Amethyst +5% per rank.
+  _icon: {fileID: 0}
+  _nodeId: 1567bb59b3a7490b97271cc7672a0fe4
+  _childNodes:
+  - {fileID: 11400000, guid: f3ac01a85b3440ca94505ea3ebec402b, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.2, g: 0.85, b: 0.3, a: 1}
+  _maxRank: 4
+  _costGrowth: 1.5
+  _costs:
+  - CurrencyType: 2
+    Amount: 6
+  _effects:
+  - {fileID: 11400000, guid: c82a906da3484c00b909dd4c2747e5f9, type: 2}

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_MS6_InfinitePotential
+  m_EditorClassIdentifier: 
+  _displayName: Infinite Potential
+  _description: Boundless resources. Refund +5%, Start with +5 of every resource per rank.
+  _icon: {fileID: 0}
+  _nodeId: f7a8c658cf0d4ab79e50ab2296ae9de9
+  _childNodes:
+  - {fileID: 11400000, guid: 1fa0024702c74ce2ba4c532069b8ece4, type: 2}
+  _additionalRequiredNodes:
+  - {fileID: 11400000, guid: cdc3247a0637490595805d53eaf48c3c, type: 2}
+  - {fileID: 11400000, guid: 2e3abbd03a98437cb1c6056317bd77b2, type: 2}
+  _accentColorOverride: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  _maxRank: 3
+  _costGrowth: 2
+  _costs:
+  - CurrencyType: 1
+    Amount: 10
+  _effects:
+  - {fileID: 11400000, guid: 1289f5dbf3e040a2a06b71a8923ef052, type: 2}
+  - {fileID: 11400000, guid: 84a1831b1cc34e74b69b5cc1f5fe5867, type: 2}
+  - {fileID: 11400000, guid: a70d220256a8474a9d7f3d0c47f5d428, type: 2}
+  - {fileID: 11400000, guid: 23cd581931894ca8af1feefdb9b37a9c, type: 2}
+  - {fileID: 11400000, guid: acdd2345a94d4a1d93859707de58df78, type: 2}
+  - {fileID: 11400000, guid: 1c4f38c8475e44c9b36098205d63fe3e, type: 2}
+  - {fileID: 11400000, guid: 4e00ad8383464015b7fa11ab4a7e3d8f, type: 2}

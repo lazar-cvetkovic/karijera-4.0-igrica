@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FP6_SuperchargedPayload
+  m_EditorClassIdentifier: 
+  _displayName: Supercharged Payload
+  _description: Maximum firepower. Damage +1.0 per rank.
+  _icon: {fileID: 0}
+  _nodeId: 441cf01e2e8646228db5452a76f28310
+  _childNodes:
+  - {fileID: 11400000, guid: 28e5be2b0efd431e82ea571e4a7e4bd2, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.9, g: 0.3, b: 0.1, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.6
+  _costs:
+  - CurrencyType: 3
+    Amount: 3
+  - CurrencyType: 1
+    Amount: 1
+  _effects:
+  - {fileID: 11400000, guid: 480b1fad2c5d4ea39d5d887e3fc05bd3, type: 2}

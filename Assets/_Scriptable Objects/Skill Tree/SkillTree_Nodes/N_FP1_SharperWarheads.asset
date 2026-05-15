@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FP1_SharperWarheads
+  m_EditorClassIdentifier: 
+  _displayName: Sharper Warheads
+  _description: Improved explosive tips. Damage +0.25 per rank.
+  _icon: {fileID: 0}
+  _nodeId: c51c09b19094435191426c2d03d98b32
+  _childNodes:
+  - {fileID: 11400000, guid: 00cea8a6d97941b0a8500dec479bd3b9, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.9, g: 0.3, b: 0.1, a: 1}
+  _maxRank: 5
+  _costGrowth: 1.4
+  _costs:
+  - CurrencyType: 6
+    Amount: 3
+  _effects:
+  - {fileID: 11400000, guid: 532f0fc23eaa4aed93d0dde46d4844ec, type: 2}

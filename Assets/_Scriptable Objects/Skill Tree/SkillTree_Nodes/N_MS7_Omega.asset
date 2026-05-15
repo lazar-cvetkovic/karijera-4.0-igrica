@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_MS7_Omega
+  m_EditorClassIdentifier: 
+  _displayName: Omega
+  _description: The ultimate power. All stats massively boosted.
+  _icon: {fileID: 0}
+  _nodeId: f3654df0050a44e3a41fe2f48bbf8cdc
+  _childNodes: []
+  _additionalRequiredNodes:
+  - {fileID: 11400000, guid: 6a99d9a691254585a1bde549347de25f, type: 2}
+  - {fileID: 11400000, guid: 507fcc2b16a84bceb3575d52eeedefed, type: 2}
+  _accentColorOverride: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  _maxRank: 1
+  _costGrowth: 1
+  _costs:
+  - CurrencyType: 1
+    Amount: 50
+  _effects:
+  - {fileID: 11400000, guid: 2605fb4b46ee40378a252979e387121a, type: 2}
+  - {fileID: 11400000, guid: 731bafbe0cee46fa8f10b5c828bbcd06, type: 2}
+  - {fileID: 11400000, guid: 61749887eb444d668f7c14cba486e74a, type: 2}
+  - {fileID: 11400000, guid: ce32344f041a434882b0a9084485ab2e, type: 2}
+  - {fileID: 11400000, guid: 4e731f78de894fdcb783626cf7c51c73, type: 2}

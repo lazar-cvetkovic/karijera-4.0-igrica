@@ -93,7 +93,6 @@ public static class SkillTreeGraphSaveLoad
             // Progression
             so.FindProperty("_maxRank").intValue = Mathf.Max(1, gNode.MaxRank);
             so.FindProperty("_costGrowth").floatValue = Mathf.Max(1f, gNode.CostGrowth);
-            so.FindProperty("_branch").enumValueIndex = (int)gNode.Branch;
 
             // Write costs
             var costsProp = so.FindProperty("_costs");
@@ -225,7 +224,6 @@ public static class SkillTreeGraphSaveLoad
             gNode.LinkedAsset = nodeSo;
             gNode.MaxRank = nodeSo.MaxRank;
             gNode.CostGrowth = nodeSo.CostGrowth;
-            gNode.Branch = nodeSo.Branch;
 
             // Copy costs
             gNode.Costs.Clear();

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_FO6_DiamondHands
+  m_EditorClassIdentifier: 
+  _displayName: Diamond Hands
+  _description: Never let go. Double Diamond +5% per rank.
+  _icon: {fileID: 0}
+  _nodeId: a2e0d21251f9472db3eea6e60673e6dd
+  _childNodes:
+  - {fileID: 11400000, guid: cdc3247a0637490595805d53eaf48c3c, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.2, g: 0.85, b: 0.3, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.6
+  _costs:
+  - CurrencyType: 1
+    Amount: 2
+  _effects:
+  - {fileID: 11400000, guid: 5c2a63ff5839408ba53cd9ccdac55f7c, type: 2}

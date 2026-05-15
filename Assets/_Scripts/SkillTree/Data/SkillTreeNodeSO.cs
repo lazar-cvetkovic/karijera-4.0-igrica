@@ -13,7 +13,6 @@ public sealed class SkillTreeNodeSO : ScriptableObject
     [Header("Structure")]
     [SerializeField] private List<SkillTreeNodeSO> _childNodes = new();
     [SerializeField] private List<SkillTreeNodeSO> _additionalRequiredNodes = new();
-    [SerializeField] private SkillTreeBranch _branch = SkillTreeBranch.None;
     [SerializeField] private Color _accentColorOverride = new Color(0f, 0f, 0f, 0f);
 
     [Header("Progression")]
@@ -32,7 +31,6 @@ public sealed class SkillTreeNodeSO : ScriptableObject
     public string NodeId => string.IsNullOrEmpty(_nodeId) ? name : _nodeId;
     public IReadOnlyList<SkillTreeNodeSO> ChildNodes => _childNodes;
     public IReadOnlyList<SkillTreeNodeSO> AdditionalRequiredNodes => _additionalRequiredNodes;
-    public SkillTreeBranch Branch => _branch;
     public bool HasAccentOverride => _accentColorOverride.a > 0f;
     public Color AccentColorOverride => _accentColorOverride;
     public int MaxRank => Mathf.Max(1, _maxRank);

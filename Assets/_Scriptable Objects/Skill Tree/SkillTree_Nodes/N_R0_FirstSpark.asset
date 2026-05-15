@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_R0_FirstSpark
+  m_EditorClassIdentifier: 
+  _displayName: First Spark
+  _description: Every journey begins with a single spark. Ammo +2.
+  _icon: {fileID: 0}
+  _nodeId: 6fed217e9e604198b80e3f12f93a0b5b
+  _childNodes:
+  - {fileID: 11400000, guid: 36ea9c34e7294aa583335e68e321a2c5, type: 2}
+  - {fileID: 11400000, guid: d0d90ab93862479ea92fb8e7b56466f0, type: 2}
+  - {fileID: 11400000, guid: 478bd46d840b4234a8eed90f4f83a08d, type: 2}
+  - {fileID: 11400000, guid: 81f7bbce6ef1484eb034cd42182fb33f, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 1, g: 1, b: 1, a: 1}
+  _maxRank: 1
+  _costGrowth: 1
+  _costs:
+  - CurrencyType: 6
+    Amount: 2
+  _effects:
+  - {fileID: 11400000, guid: 8d35f2b988574fbdaba941918ee1e81a, type: 2}

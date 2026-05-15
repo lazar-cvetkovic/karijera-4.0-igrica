@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_AR7_NuclearUpgrade
+  m_EditorClassIdentifier: 
+  _displayName: Nuclear Upgrade
+  _description: Enhance nuclear power.
+  _icon: {fileID: 0}
+  _nodeId: 9ffa4b6fbcf44afebea1d14b00b59c32
+  _childNodes: []
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.2, g: 0.5, b: 0.95, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.8
+  _costs:
+  - CurrencyType: 1
+    Amount: 5
+  _effects:
+  - {fileID: 11400000, guid: fcdffa29e54949a4b25797fd4f836116, type: 2}

@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_MS3_MidasTouch
+  m_EditorClassIdentifier: 
+  _displayName: Midas Touch
+  _description: Everything turns to gold. Double ALL resources +3% per rank.
+  _icon: {fileID: 0}
+  _nodeId: d2655a86b94f4d0d83af50285de26722
+  _childNodes:
+  - {fileID: 11400000, guid: 507fcc2b16a84bceb3575d52eeedefed, type: 2}
+  _additionalRequiredNodes:
+  - {fileID: 11400000, guid: 00cea8a6d97941b0a8500dec479bd3b9, type: 2}
+  _accentColorOverride: {r: 0.7, g: 0.2, b: 0.9, a: 1}
+  _maxRank: 3
+  _costGrowth: 1.8
+  _costs:
+  - CurrencyType: 1
+    Amount: 6
+  _effects:
+  - {fileID: 11400000, guid: 88e217cc6dd948fc92a215e4d82c2b69, type: 2}
+  - {fileID: 11400000, guid: bfc199bd079c45b68dfc82a0e59040b3, type: 2}
+  - {fileID: 11400000, guid: c9bde147d0464d6ba3af02c9fca3d18a, type: 2}
+  - {fileID: 11400000, guid: 01f67328830247ab9d6d026b950e70ed, type: 2}
+  - {fileID: 11400000, guid: 55be5aced6624f19ba93a771d2209b8d, type: 2}
+  - {fileID: 11400000, guid: 7356de4127d24f71b29fec611e52f016, type: 2}

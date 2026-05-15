@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_AR6_NuclearRocket
+  m_EditorClassIdentifier: 
+  _displayName: Nuclear Rocket
+  _description: Unlock devastation.
+  _icon: {fileID: 0}
+  _nodeId: 581ee4f86f484f8c8d75003d4eb748c2
+  _childNodes:
+  - {fileID: 11400000, guid: bd003c8efaf54dea80ab5b34a8576574, type: 2}
+  - {fileID: 11400000, guid: 2e3abbd03a98437cb1c6056317bd77b2, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.2, g: 0.5, b: 0.95, a: 1}
+  _maxRank: 1
+  _costGrowth: 1
+  _costs:
+  - CurrencyType: 1
+    Amount: 3
+  _effects:
+  - {fileID: 11400000, guid: 8ff217f156074e419efee086709c1c6f, type: 2}

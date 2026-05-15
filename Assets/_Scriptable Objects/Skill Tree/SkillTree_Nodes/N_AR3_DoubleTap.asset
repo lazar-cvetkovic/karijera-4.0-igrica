@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_AR3_DoubleTap
+  m_EditorClassIdentifier: 
+  _displayName: Double Tap
+  _description: Two for one. Multi-Rocket +3% per rank.
+  _icon: {fileID: 0}
+  _nodeId: af8835fcf5da4f47a57a25f2dd50dff9
+  _childNodes:
+  - {fileID: 11400000, guid: 9b4cd51788584aeb808bdd3e7074cd22, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.2, g: 0.5, b: 0.95, a: 1}
+  _maxRank: 5
+  _costGrowth: 1.5
+  _costs:
+  - CurrencyType: 2
+    Amount: 8
+  _effects:
+  - {fileID: 11400000, guid: 89bb4f76e0464ff59f5886bff73a9062, type: 2}

@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9bdd7b852bf66134fa842da24c1a0b42, type: 3}
+  m_Name: N_DM2_StructuralWeakness
+  m_EditorClassIdentifier: 
+  _displayName: Structural Weakness
+  _description: Find the cracks. Block HP -5% per rank.
+  _icon: {fileID: 0}
+  _nodeId: 8d155cc5faed4f6f8e2b79a0766148f7
+  _childNodes:
+  - {fileID: 11400000, guid: a0c6b7a5ff6d4078b79f6fda3d2f4e0c, type: 2}
+  - {fileID: 11400000, guid: bf98cfd9a411439db9d091f75c85bc96, type: 2}
+  _additionalRequiredNodes: []
+  _accentColorOverride: {r: 0.95, g: 0.7, b: 0.1, a: 1}
+  _maxRank: 5
+  _costGrowth: 1.3
+  _costs:
+  - CurrencyType: 4
+    Amount: 5
+  _effects:
+  - {fileID: 11400000, guid: 3522bd75524e4f109b241d083c12b86c, type: 2}

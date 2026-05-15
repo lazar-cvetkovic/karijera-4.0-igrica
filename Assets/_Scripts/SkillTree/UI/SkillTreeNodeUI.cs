@@ -76,13 +76,6 @@ public class SkillTreeNodeUI : MonoBehaviour,
     {
         if (_nodeSo == null) return Color.white;
         if (_nodeSo.HasAccentOverride) return _nodeSo.AccentColorOverride;
-
-        SkillTreeManager mgr = SkillTreeManager.Instance;
-        if (mgr != null && mgr.TreeSo != null)
-        {
-            var b = mgr.TreeSo.GetBranch(_nodeSo.Branch);
-            if (b != null) return b.Color;
-        }
         return Color.white;
     }
 
@@ -120,6 +113,7 @@ public class SkillTreeNodeUI : MonoBehaviour,
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        // TODO: SFX node_hover
         if (_animator != null) _animator.OnHoverEnter();
         if (SkillTreeTooltipUI.Instance != null && _nodeSo != null)
             SkillTreeTooltipUI.Instance.RequestShow(_nodeSo, RectTransform);
@@ -155,6 +149,7 @@ public class SkillTreeNodeUI : MonoBehaviour,
     {
         if (node != _nodeSo || _animator == null) return;
 
+        // TODO: SFX node_purchase (use maxed variant if maxed)
         bool maxed = newRank >= _nodeSo.MaxRank;
         Color accent = ResolveAccent();
         _animator.PlayPurchase(maxed, accent);
@@ -169,7 +164,20 @@ public class SkillTreeNodeUI : MonoBehaviour,
     private void HandlePurchaseFailed(SkillTreeNodeSO node)
     {
         if (node != _nodeSo || _animator == null) return;
+        // TODO: SFX node_fail
         _animator.PlayFail();
+    }
+
+    public void PlayRevealWithDelay(float delay)
+    {
+        if (_animator == null) return;
+        if (_nodeSo == null || SkillTreeManager.Instance == null) return;
+
+        SkillTreeNodeState state = SkillTreeManager.Instance.GetState(_nodeSo);
+        if (state == null || !state.IsRevealed) return;
+
+        _animator.PlayReveal(delay);
+        _wasRevealed = true;
     }
 
     private void HandleNodeRevealed(SkillTreeNodeSO node)

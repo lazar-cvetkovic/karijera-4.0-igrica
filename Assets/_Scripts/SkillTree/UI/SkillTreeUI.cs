@@ -3,7 +3,7 @@ using UnityEngine;
 
 /// <summary>
 /// Thin orchestrator: opens/closes the panel, builds connection lines under the
-/// connections layer, and exposes lookups for branch framing and purchase FX.
+/// connections layer, and runs the depth-staggered reveal on first open.
 /// Nodes are authored manually as children of <see cref="_nodesLayer"/>.
 /// </summary>
 public class SkillTreeUI : MonoBehaviour
@@ -16,12 +16,17 @@ public class SkillTreeUI : MonoBehaviour
 
     [Header("Subsystems")]
     [SerializeField] private SkillTreePanZoomController _panZoom;
-    [SerializeField] private SkillTreeBranchHeaderUI _branchHeader;
     [SerializeField] private SkillTreePurchaseFX _purchaseFx;
+
+    [Header("Reveal")]
+    [SerializeField] private float _revealDepthDelay = 0.07f;
+    [SerializeField] private float _revealDelayCap = 1.0f;
 
     private SkillTreeNodeUI[] _nodeUIs;
     private readonly Dictionary<SkillTreeNodeSO, SkillTreeNodeUI> _lookup = new();
     private readonly List<SkillTreeConnectionRenderer> _connections = new();
+    private readonly Dictionary<SkillTreeNodeUI, int> _depthByNode = new();
+    private bool _firstOpenDone;
 
     public SkillTreeSO TreeSo => SkillTreeManager.Instance != null ? SkillTreeManager.Instance.TreeSo : null;
 
@@ -41,12 +46,10 @@ public class SkillTreeUI : MonoBehaviour
         }
 
         BuildConnections();
-
-        if (_branchHeader != null)
-            _branchHeader.Bind(this);
+        ComputeDepths();
 
         if (_panelAnimator != null)
-            _panelAnimator.gameObject.SetActive(false);
+            _panelAnimator.Opened += HandlePanelOpened;
     }
 
     private void OnEnable()
@@ -57,11 +60,27 @@ public class SkillTreeUI : MonoBehaviour
     private void OnDisable()
     {
         GameEvents.SkillTreeOpened -= Show;
+        if (_panelAnimator != null)
+            _panelAnimator.Opened -= HandlePanelOpened;
     }
 
     private void BuildConnections()
     {
-        if (_connectionPrefab == null || _connectionsLayer == null) return;
+        if (_connectionPrefab == null)
+        {
+            Debug.LogError("[SkillTreeUI] _connectionPrefab not assigned — no lines will render.");
+            return;
+        }
+        if (_connectionsLayer == null)
+        {
+            Debug.LogError("[SkillTreeUI] _connectionsLayer not assigned — no lines will render.");
+            return;
+        }
+        if (_nodeUIs == null || _nodeUIs.Length == 0)
+        {
+            Debug.LogWarning("[SkillTreeUI] No SkillTreeNodeUI children found under _nodesLayer.");
+            return;
+        }
 
         for (int i = 0; i < _nodeUIs.Length; i++)
         {
@@ -78,6 +97,7 @@ public class SkillTreeUI : MonoBehaviour
                 if (!_lookup.TryGetValue(childDef, out SkillTreeNodeUI childUI)) continue;
 
                 SkillTreeConnectionRenderer conn = Instantiate(_connectionPrefab, _connectionsLayer);
+                conn.gameObject.SetActive(true);
                 conn.SetEndpoints(parent.RectTransform, childUI.RectTransform);
 
                 SkillTreeConnectionAnimator anim = conn.GetComponent<SkillTreeConnectionAnimator>();
@@ -86,23 +106,81 @@ public class SkillTreeUI : MonoBehaviour
                 _connections.Add(conn);
             }
         }
+
+        Debug.Log($"[SkillTreeUI] Built {_connections.Count} connections across {_nodeUIs.Length} nodes.");
     }
 
-    public Vector3? GetBranchCenter(SkillTreeBranch branch)
+    private void ComputeDepths()
     {
-        if (_nodeUIs == null) return null;
+        _depthByNode.Clear();
+        if (_nodeUIs == null) return;
 
-        Vector3 sum = Vector3.zero;
-        int count = 0;
+        // Roots = nodes that are never referenced as a child of another node in the wired set.
+        HashSet<SkillTreeNodeSO> hasParent = new();
         for (int i = 0; i < _nodeUIs.Length; i++)
         {
-            SkillTreeNodeUI nodeUI = _nodeUIs[i];
-            if (nodeUI == null || nodeUI.NodeSo == null) continue;
-            if (nodeUI.NodeSo.Branch != branch) continue;
-            sum += nodeUI.RectTransform.position;
-            count++;
+            SkillTreeNodeUI n = _nodeUIs[i];
+            if (n == null || n.NodeSo == null) continue;
+            var children = n.NodeSo.ChildNodes;
+            if (children == null) continue;
+            for (int j = 0; j < children.Count; j++)
+                if (children[j] != null) hasParent.Add(children[j]);
         }
-        return count > 0 ? sum / count : (Vector3?)null;
+
+        Queue<SkillTreeNodeUI> queue = new();
+        for (int i = 0; i < _nodeUIs.Length; i++)
+        {
+            SkillTreeNodeUI n = _nodeUIs[i];
+            if (n == null || n.NodeSo == null) continue;
+            if (!hasParent.Contains(n.NodeSo))
+            {
+                _depthByNode[n] = 0;
+                queue.Enqueue(n);
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            SkillTreeNodeUI parent = queue.Dequeue();
+            int parentDepth = _depthByNode[parent];
+            var children = parent.NodeSo.ChildNodes;
+            if (children == null) continue;
+            for (int j = 0; j < children.Count; j++)
+            {
+                if (children[j] == null) continue;
+                if (!_lookup.TryGetValue(children[j], out SkillTreeNodeUI childUI)) continue;
+                int next = parentDepth + 1;
+                if (!_depthByNode.TryGetValue(childUI, out int existing) || next < existing)
+                {
+                    _depthByNode[childUI] = next;
+                    queue.Enqueue(childUI);
+                }
+            }
+        }
+
+        // Any node not reached (orphan) gets depth 0 so it still reveals.
+        for (int i = 0; i < _nodeUIs.Length; i++)
+        {
+            SkillTreeNodeUI n = _nodeUIs[i];
+            if (n == null) continue;
+            if (!_depthByNode.ContainsKey(n)) _depthByNode[n] = 0;
+        }
+    }
+
+    private void HandlePanelOpened()
+    {
+        if (_firstOpenDone) return;
+        _firstOpenDone = true;
+
+        if (_nodeUIs == null) return;
+        for (int i = 0; i < _nodeUIs.Length; i++)
+        {
+            SkillTreeNodeUI n = _nodeUIs[i];
+            if (n == null) continue;
+            int depth = _depthByNode.TryGetValue(n, out int d) ? d : 0;
+            float delay = Mathf.Min(_revealDelayCap, depth * _revealDepthDelay);
+            n.PlayRevealWithDelay(delay);
+        }
     }
 
     public void PlayPurchaseFX(SkillTreeNodeUI nodeUI, Color tint)
@@ -125,9 +203,6 @@ public class SkillTreeUI : MonoBehaviour
 
     public void OnCloseButtonPressed()
     {
-        if (SkillTreeManager.Instance != null)
-            SkillTreeManager.Instance.Save();
-
         if (_panelAnimator != null)
             _panelAnimator.Close(() =>
             {

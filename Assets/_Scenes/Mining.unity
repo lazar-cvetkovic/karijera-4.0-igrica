@@ -733,7 +733,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _treeSo: {fileID: 11400000, guid: cb00bc7339a81a14286e438106e5f6be, type: 2}
-  _enablePersistence: 1
 --- !u!114 &966424485
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -758,11 +757,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 22bf61329f495bb45a779236086c00e2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _baseMaxAmmo: 10
-  _baseRocketDamage: 1
-  _baseExplosionRadius: 2
+  _baseMaxAmmo: 5
+  _baseRocketDamage: 0.5
+  _baseExplosionRadius: 0
   _baseCritChance: 0
-  _baseCritMultiplier: 2
+  _baseCritMultiplier: 1.5
 --- !u!1 &1054935859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1068,6 +1067,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1041028406660977645, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -191.99997
+      objectReference: {fileID: 0}
     - target: {fileID: 1357486897250625285, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1260,6 +1263,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6043508146830110170, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 21.149002
+      objectReference: {fileID: 0}
     - target: {fileID: 6674738337575274823, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -1307,6 +1314,14 @@ PrefabInstance:
     - target: {fileID: 7043444712943751855, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8314330962561736549, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -13.330399
+      objectReference: {fileID: 0}
+    - target: {fileID: 9221078292084506559, guid: e3daffa53f9e52940ada50768b8a9076, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -14.982605
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

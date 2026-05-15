@@ -1,0 +1,16 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 569745e810d4f7947aa0c717694c7b38, type: 3}
+  m_Name: E_DM1_Rad03
+  m_EditorClassIdentifier: 
+  _description: Explosion Radius +0.3 per rank
+  _radiusPerRank: 0.3

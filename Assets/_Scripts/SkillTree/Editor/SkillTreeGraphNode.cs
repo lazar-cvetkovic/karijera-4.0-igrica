@@ -15,7 +15,6 @@ public class SkillTreeGraphNode : Node
     public List<SkillTreeNodeSO> AdditionalRequired = new();
     public int MaxRank = 1;
     public float CostGrowth = 1f;
-    public SkillTreeBranch Branch = SkillTreeBranch.None;
     public bool IsRoot;
     public string Guid;
     public SkillTreeNodeSO LinkedAsset;
@@ -91,9 +90,6 @@ public class SkillTreeGraphNode : Node
         iconField.RegisterValueChangedCallback(evt => Icon = evt.newValue as Sprite);
         container.Add(iconField);
 
-        var branchField = new EnumField("Branch", Branch);
-        branchField.RegisterValueChangedCallback(evt => Branch = (SkillTreeBranch)evt.newValue);
-        container.Add(branchField);
 
         var maxRankField = new IntegerField("Max Rank") { value = MaxRank };
         maxRankField.RegisterValueChangedCallback(evt => MaxRank = Mathf.Max(1, evt.newValue));
